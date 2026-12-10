@@ -1,7 +1,7 @@
-// OURS: тихая приветственная мелодия при открытии.
-// Мягкое «фетровое» пианино на фоне тёплого аккорда, ~6 секунд, затем плавно затихает,
-// и слово переходит к Плюму (событие ours:chime-end). Телефоны не дают звучать без касания,
-// поэтому мелодия начинается с первого касания экрана, один раз за запуск.
+// OURS: волшебная приветственная мелодия в сказочном духе (своя, не чужая).
+// Арфа взлетает вверх, челеста поёт короткую тему, струнные тёпло подхватывают,
+// в конце — россыпь звёздочек и тишина, дальше звучит Плюм (событие ours:chime-end).
+// Телефоны не дают звучать без касания: мелодия начинается с первого касания, раз за запуск.
 const muted = () => { try { return localStorage.getItem('ours.plum.sound') === 'off'; } catch { return false; } };
 const played = () => { try { return sessionStorage.getItem('ours.chime') === '1'; } catch { return false; } };
 
@@ -9,49 +9,73 @@ function chime() {
   if (muted() || played()) return;
   try { sessionStorage.setItem('ours.chime', '1'); } catch {}
   const ac = new (window.AudioContext || window.webkitAudioContext)();
-  const t0 = ac.currentTime + 0.08, END = 6.4;
+  const t0 = ac.currentTime + 0.08, END = 7;
+  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
   const master = ac.createGain();
   master.gain.setValueAtTime(0.0001, t0);
-  master.gain.exponentialRampToValueAtTime(0.5, t0 + 0.6);
-  master.gain.setValueAtTime(0.5, t0 + 3.6);
+  master.gain.exponentialRampToValueAtTime(0.55, t0 + 0.25);
+  master.gain.setValueAtTime(0.55, t0 + 4.2);
   master.gain.exponentialRampToValueAtTime(0.0001, t0 + END);
-  const warm = ac.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = 1900; warm.Q.value = 0.4;
-  const delay = ac.createDelay(); delay.delayTime.value = 0.32;
-  const fb = ac.createGain(); fb.gain.value = 0.3;
-  const wet = ac.createGain(); wet.gain.value = 0.28;
-  warm.connect(master); warm.connect(delay); delay.connect(fb).connect(delay); delay.connect(wet).connect(master);
+  // «зал»: два отражения для объёма
+  const hall = ac.createGain(); hall.gain.value = 0.32;
+  [0.21, 0.37].forEach((d, i) => {
+    const dl = ac.createDelay(); dl.delayTime.value = d;
+    const fb = ac.createGain(); fb.gain.value = i ? 0.25 : 0.33;
+    hall.connect(dl); dl.connect(fb).connect(dl); dl.connect(master);
+  });
+  const bus = ac.createGain(); bus.connect(master); bus.connect(hall);
   master.connect(ac.destination);
 
-  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-  // фетровое пианино: синус + немного второй гармоники, мягкая атака, долгий хвост
-  const note = (midi, at, len, vel) => {
-    [[1, 'sine', vel], [2, 'sine', vel * 0.18]].forEach(([mul, type, amp]) => {
-      const o = ac.createOscillator(), g = ac.createGain();
-      o.type = type; o.frequency.value = hz(midi) * mul;
-      const t = t0 + at;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(amp, t + 0.03);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-      o.connect(g).connect(warm); o.start(t); o.stop(t + len + 0.05);
+  const env = (g, t, a, peak, len) => {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  };
+  // арфа: короткий щипок
+  const harp = (m, at, v) => {
+    const t = t0 + at, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle'; o.frequency.value = hz(m); o2.type = 'sine'; o2.frequency.value = hz(m) * 2;
+    const g2 = ac.createGain(); g2.gain.value = 0.3;
+    o.connect(g); o2.connect(g2).connect(g); g.connect(bus);
+    env(g, t, 0.005, v, 1.8); o.start(t); o2.start(t); o.stop(t + 1.9); o2.stop(t + 1.9);
+  };
+  // челеста / колокольчик: обертоны как у металлической пластинки
+  const celesta = (m, at, v, len = 1.6) => {
+    [[1, 1], [2, 0.45], [3.98, 0.18], [6.1, 0.06]].forEach(([mul, amp]) => {
+      const t = t0 + at, o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = hz(m) * mul;
+      o.connect(g).connect(bus); env(g, t, 0.004, v * amp, len / (mul > 1 ? 1.6 : 1));
+      o.start(t); o.stop(t + len + 0.05);
     });
   };
-  // тёплый фон: Cmaj7 → Fmaj7 → C, очень тихо
-  const pad = (midis, at, len) => midis.forEach((m) => {
-    const o = ac.createOscillator(), g = ac.createGain(), t = t0 + at;
-    o.type = 'sine'; o.frequency.value = hz(m);
+  // струнные: мягкое нарастание, слегка расстроенные голоса
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; lp.connect(bus);
+  const strings = (ms, at, len, v) => ms.forEach((m) => [-6, 6].forEach((cents) => {
+    const t = t0 + at, o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = cents;
+    o.connect(g).connect(lp);
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.035, t + 0.8);
+    g.gain.linearRampToValueAtTime(v, t + 0.9);
+    g.gain.setValueAtTime(v, t + len - 0.8);
     g.gain.linearRampToValueAtTime(0.0001, t + len);
-    o.connect(g).connect(warm); o.start(t); o.stop(t + len + 0.05);
-  });
-  pad([48, 55, 64, 71], 0, 2.6);
-  pad([53, 60, 64, 69], 2.2, 2.6);
-  pad([48, 55, 64, 72], 4.2, 2.2);
-  // мелодия: соль — до — ми — ре … до — ля — соль, неспешно, как колыбельная
-  const B = 0.42;
-  [[67, 0, .26], [72, 1, .30], [76, 2, .28], [74, 3.5, .24], [72, 4, .26],
-   [69, 5, .22], [67, 6, .22], [72, 8, .2]].forEach(([m, beat, v], i, a) =>
-    note(m, beat * B, i === a.length - 1 ? 3.2 : 1.6, v));
+    o.start(t); o.stop(t + len + 0.05);
+  }));
+
+  // 1. арфа взлетает: до-мажорное арпеджио через две октавы
+  [60, 64, 67, 72, 76, 79, 84, 88].forEach((m, i) => harp(m, i * 0.07, 0.16));
+  // 2. струнные подхватывают: C → Am → F → G → C
+  strings([48, 60, 64, 67], 0.45, 1.5, 0.018);
+  strings([45, 57, 60, 64], 1.75, 1.1, 0.018);
+  strings([41, 57, 60, 65], 2.65, 1.1, 0.018);
+  strings([43, 55, 59, 62], 3.55, 0.9, 0.018);
+  strings([48, 55, 64, 72], 4.25, 2.6, 0.02);
+  // 3. тема челесты: короткая, «загадай желание»
+  [[79, .6, .22], [84, 1.0, .24], [83, 1.3, .18], [79, 1.6, .2], [76, 2.0, .2],
+   [77, 2.7, .2], [81, 3.0, .22], [79, 3.6, .2], [74, 3.9, .18], [84, 4.3, .24]]
+    .forEach(([m, at, v], i, a) => celesta(m, at, v, i === a.length - 1 ? 2.6 : 1.4));
+  // 4. звёздочки на финале
+  [96, 91, 100, 93, 98, 103].forEach((m, i) => celesta(m, 4.6 + i * 0.11, 0.06, 0.9));
 
   setTimeout(() => {
     window.dispatchEvent(new CustomEvent('ours:chime-end'));
