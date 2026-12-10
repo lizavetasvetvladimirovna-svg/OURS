@@ -27,7 +27,7 @@ function bar(text, action, onAction, key, days) {
   const el = document.createElement('div');
   el.className = 'ours-bar';
   el.setAttribute('role', 'status');
-  const img = document.createElement('img'); img.src = 'plum.webp'; img.alt = '';
+  const img = document.createElement('img'); img.src = 'plum-hold.webp'; img.alt = '';
   const p = document.createElement('p'); p.textContent = text;
   el.append(img, p);
   if (action) { const b = document.createElement('button'); b.className = 'go'; b.textContent = action; b.onclick = () => onAction(el, p, b); el.append(b); }
