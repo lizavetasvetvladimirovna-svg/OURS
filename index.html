@@ -65,8 +65,9 @@ Object.values(plumPoses).forEach(src=>{const i=new Image();i.src=src});
 let plumPose='sleep', plumPets=[], plumPoseTimers=[];
 function setPlum(pose,motion,msg){plumPose=pose;if(motion)plumMotion=motion;if(msg)plumMessage=msg;const card=root.querySelector('.plum');if(!card)return;const pet=card.querySelector('[data-plum="pet"]');pet.className='plum-face '+plumMotion;pet.querySelector('img').src=plumPoses[pose];if(msg)card.querySelector('[role="status"]').textContent=msg}
 let plumSleeping=true, plumMotion='sleep', plumMessage='Плюм дремлет', plumIdea='', plumIdeaIndex=-1, plumReactionIndex=0, plumAudio, plumTimer;
-let plumSound=false;
-try{plumSound=localStorage.getItem('ours.plum.sound')==='on'}catch{}
+let plumSound=true;
+try{plumSound=localStorage.getItem('ours.plum.sound')!=='off'}catch{}
+window.addEventListener('ours:chime-end',()=>{void playPlum('purr')});
 function plumCard(){return `<section class="plum" aria-label="Плюм"><h2>Плюм</h2><button class="plum-face ${plumMotion}" data-plum="pet" aria-label="${plumSleeping?'Разбудить Плюма':'Поиграть с Плюмом'}"><img src="${plumPoses[plumPose]}" alt=""></button><p role="status">${plumMessage}</p>${plumIdea?`<p><strong>${plumIdea}</strong></p>`:''}<div class="plum-actions"><button data-plum="idea">Достать идею</button>${plumIdea?'<button data-plum="save">Добавить в планы</button>':''}<button data-plum="sound" aria-pressed="${plumSound}">${plumSound?'Звук включён':'Звук выключен'}</button></div></section>`}
 async function playPlum(kind){
   if(!plumSound)return;
