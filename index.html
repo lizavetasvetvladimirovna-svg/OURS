@@ -67,7 +67,7 @@ function setPlum(pose,motion,msg){plumPose=pose;if(motion)plumMotion=motion;if(m
 let plumSleeping=true, plumMotion='sleep', plumMessage='Плюм дремлет', plumIdea='', plumIdeaIndex=-1, plumReactionIndex=0, plumAudio, plumTimer;
 let plumSound=true;
 try{plumSound=localStorage.getItem('ours.plum.sound')!=='off'}catch{}
-window.addEventListener('ours:chime-end',()=>{void playPlum('purr')});
+window.addEventListener('ours:chime-end',()=>{void playPlum('purr')});window.addEventListener('ours:plum',e=>{void playPlum(e.detail||'purr')});
 function plumCard(){return `<section class="plum" aria-label="Плюм"><h2>Плюм</h2><button class="plum-face ${plumMotion}" data-plum="pet" aria-label="${plumSleeping?'Разбудить Плюма':'Поиграть с Плюмом'}"><img src="${plumPoses[plumPose]}" alt=""></button><p role="status">${plumMessage}</p>${plumIdea?`<p><strong>${plumIdea}</strong></p>`:''}<div class="plum-actions"><button data-plum="idea">Достать идею</button>${plumIdea?'<button data-plum="save">Добавить в планы</button>':''}<button data-plum="sound" aria-pressed="${plumSound}">${plumSound?'Звук включён':'Звук выключен'}</button></div></section>`}
 async function playPlum(kind){
   if(!plumSound)return;
@@ -241,4 +241,5 @@ supabase.auth.onAuthStateChange((_event,session)=>{let changed=session?.user?.id
 </script><script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 <script type="module" src="push.js"></script>
 <script type="module" src="chime.js"></script>
+<script src="cameo.js" defer></script>
 </body></html>
