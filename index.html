@@ -91,4 +91,5 @@ root.addEventListener('submit',async ev=>{ev.preventDefault();let form=ev.target
 supabase.auth.onAuthStateChange((_event,session)=>{let changed=session?.user?.id!==user?.id;user=session?.user||null;if(changed){setTimeout(async()=>{try{await load()}catch(ex){msg(ex.message,true)}},0)}else render()});
 (async()=>{let {data:{session}}=await supabase.auth.getSession();user=session?.user||null;try{if(user)await load();else render()}catch(ex){msg(ex.message,true)}})();
 </script><script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+<script type="module" src="push.js"></script>
 </body></html>
