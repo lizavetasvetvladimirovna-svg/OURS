@@ -34,6 +34,8 @@ h2{font-weight:500;letter-spacing:0}
 .win-plum{position:absolute;z-index:2;pointer-events:auto;border:0;padding:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .win-plum img{display:block;width:100%;height:auto;animation:winfade .55s ease both;filter:drop-shadow(0 6px 8px rgba(60,30,20,.22))}
 .win-plum.flip img{transform:scaleX(-1)}
+.win-plum.sleeping img{transform-origin:50% 100%;animation:winfade .55s ease both,breathe 4.6s ease-in-out .6s infinite}
+@keyframes breathe{50%{transform:scale(1.018,.985)}}
 .win-plum.stir img{animation:stir .5s ease}
 .win-plum.flip.stir img{animation:stirf .5s ease}
 .win-hit{position:absolute;inset:8% 14% 20% 20%;z-index:1;border:0;background:transparent;cursor:pointer}

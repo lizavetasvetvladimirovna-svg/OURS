@@ -30,7 +30,7 @@ html{scroll-padding-top:163px}
 .plum-form label{display:block;margin:10px 0}
 .plum-form select,.plum-form textarea{display:block;width:100%;margin-top:5px;font:inherit}
 .plum-mail-status:empty{display:none}
-</style><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="today.css?v=30" id="today-late"></head><body><script src="splash.js"></script><main id="root" class="app"></main><nav id="tabs" class="tabs"></nav><script type="module">
+</style><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="today.css?v=31" id="today-late"></head><body><script src="splash.js"></script><main id="root" class="app"></main><nav id="tabs" class="tabs"></nav><script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 const supabase=createClient('https://iuagoumuryvuixskuhbd.supabase.co','sb_publishable_ZMo7h_gZ7iBF6hOudkErMg_c3uxJeii');
 const cats=[['together','Время вместе','♡','Свидания и семейный досуг'],['health','Здоровье','✳','Записи к врачам и забота'],['travel','Путешествия','✈','Новые места и маршруты'],['shopping','Покупки','▣','Необходимое и желанное'],['memories','Наша история','▧','Важные моменты'],['luka','Мир Луки','☀','Детство и открытия'],['future','Наше будущее','✧','Цели и мечты'],['discuss','Обсудить','☏','Совместные решения'],['tasks','Семейные дела','✓','Важные задачи'],['traditions','Традиции','◷','Наши ритуалы'],['finance','Финансы','₽','Совместные планы']];
@@ -69,7 +69,7 @@ function tiles(noPlum){return `<div class="grid tiles2">${cats.map(([id,n,sym,d]
 const plumIdeas=["Пойти всей семьёй смотреть закат", "Устроить семейный кинопросмотр с пледами", "Приготовить завтрак вместе", "Найти новое место для прогулки", "Сыграть в настольную игру", "Испечь печенье и угостить соседей", "Построить шалаш из подушек", "Устроить пикник прямо дома на полу", "Сходить в парк и покормить уток", "Нарисовать общую картину", "Почитать вслух любимую сказку", "Устроить вечер без телефонов", "Сделать семейное фото в смешных шапках", "Потанцевать на кухне под любимую песню", "Сходить в кафе за горячим шоколадом", "Посадить что-нибудь на подоконнике", "Устроить вечер настольных игр с призами", "Сходить в музей или на выставку", "Собрать пазл всей семьёй", "Погулять по новому району и выбрать любимую улицу"];
 const plumReactions=['Плюм довольно мурчит.','Плюм смешно встряхивает ушками.','Плюм радуется и подпрыгивает.'];
 const plumSounds = { wake:'wake', purr:'purr', wiggle:'hum', hop:'found', idea:'idea', snuffle:'snuffle' };
-const plumPoses={sleep:'plum-sleep.webp',walk:'plum-walk.webp',hold:'plum-hold.webp',proud:'plum-proud.webp',joy:'plum-joy.webp',surprised:'plum-surprised.webp',search:'plum-search.webp',grumpy:'plum-grumpy.webp'};
+const plumPoses={sleep:'plum-sleep.webp',walk:'plum-walk.webp',hold:'plum-hold.webp',proud:'plum-proud.webp',joy:'plum-joy.webp',surprised:'plum-surprised.webp',search:'plum-search.webp',grumpy:'plum-grumpy.webp',read:'plum-read.webp'};
 Object.values(plumPoses).forEach(src=>{const i=new Image();i.src=src});
 let plumPose='sleep', plumPets=[], plumPoseTimers=[];
 function setPlum(pose,motion,msg){plumPose=pose;if(motion)plumMotion=motion;if(msg)plumMessage=msg;const card=root.querySelector('.plum');if(!card)return;const pet=card.querySelector('[data-plum="pet"]');pet.className='plum-face '+plumMotion;pet.querySelector('img').src=plumPoses[pose];if(msg)card.querySelector('[role="status"]').textContent=msg}
@@ -253,12 +253,13 @@ function winState(){
   else if(night||win.idle==='sleep')pose='sleep';
   else if(win.idle==='peek'){pose='search';place='curtain'}
   else if(win.idle==='hidden')pose=null;
+  else if(win.idle==='read')pose='read';
   else pose='proud';
   return {occ,part,night:weHome(),pose,place,env:q.length>0&&!reading&&!win.hold&&pose!=='hold',q};
 }
 const POSE_BOX={ // left/top/width в % окна 400×232
   proud:[26,22,37],hold:[24,22,41],joy:[25,24,40],surprised:[26,22,38],grumpy:[26,22,37],
-  search:[27,26,40],sleep:[23,40,46]};
+  search:[27,26,40],sleep:[23,40,46],read:[25,25,40]};
 function winBack(s){
   const night=s.night,occ=s.occ,eve=s.part==='evening'||night;
   const room=night?['#FFD08A','#B8723A','#4E2C18']:eve?['#FAD39A','#C2834A','#6E4225']:['#F6D3A0','#C98E58','#8B5A35'];
@@ -309,10 +310,23 @@ function windowScene(){
   const box=s.pose?POSE_BOX[s.pose]||POSE_BOX.proud:null;
   const left=box?(s.place==='curtain'?box[0]+28:box[0]):0;
   const label=s.pose==='sleep'?'Плюм спит. Коснись, чтобы разбудить':s.pose?'Погладить Плюма':'Позвать Плюма';
-  return `<div class="win ${s.night?'night':''}" id="win">${winBack(s)}<button class="win-hit" data-win="call" aria-label="${s.pose?'Окно Плюма':'Позвать Плюма'}"></button><div class="win-room">${s.pose?`<button class="win-plum${s.place==='curtain'?' flip':''}" data-win="plum" style="left:${left}%;top:${box[1]}%;width:${box[2]}%" aria-label="${label}"><img src="${plumPoses[s.pose]}" alt=""></button>`:''}</div>${winFront(s)}${s.env?`<button class="win-env" data-win="env" aria-label="Открыть записку на подоконнике"><svg viewBox="0 0 60 40"><rect x="1" y="1" width="58" height="38" rx="3" fill="#F6ECDC" stroke="#D8C6AC"/><path d="M2 3 30 24 58 3" fill="none" stroke="#CDB797" stroke-width="1.6"/><circle cx="30" cy="24" r="4.2" fill="#8E4F68"/></svg></button>`:''}</div>${s.q.length?`<button class="sill-open" data-sill="open">${IC.env}<b>${e(s.q[0].label)}</b><span>Открыть</span></button>`:''}`}
+  return `<div class="win ${s.night?'night':''}" id="win">${winBack(s)}<button class="win-hit" data-win="call" aria-label="${s.pose?'Окно Плюма':'Позвать Плюма'}"></button><div class="win-room">${s.pose?`<button class="win-plum${s.place==='curtain'?' flip':''}${s.pose==='sleep'?' sleeping':''}" data-win="plum" data-k="${s.pose}-${s.place}" style="left:${left}%;top:${box[1]}%;width:${box[2]}%" aria-label="${label}"><img src="${plumPoses[s.pose]}" alt=""></button>`:''}</div>${winFront(s)}${s.env?`<button class="win-env" data-win="env" aria-label="Открыть записку на подоконнике"><svg viewBox="0 0 60 40"><rect x="1" y="1" width="58" height="38" rx="3" fill="#F6ECDC" stroke="#D8C6AC"/><path d="M2 3 30 24 58 3" fill="none" stroke="#CDB797" stroke-width="1.6"/><circle cx="30" cy="24" r="4.2" fill="#8E4F68"/></svg></button>`:''}</div>${s.q.length?`<button class="sill-open" data-sill="open">${IC.env}<b>${e(s.q[0].label)}</b><span>Открыть</span></button>`:''}`}
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__oursWin={win,update:()=>updateWin()};
-function updateWin(){const w=document.getElementById('win');if(!w||page!=='home'||editing)return;const holder=document.createElement('div');holder.innerHTML=windowScene();const old=w.nextElementSibling&&w.nextElementSibling.classList.contains('sill-open')?w.nextElementSibling:null;if(old)old.remove();w.replaceWith(...holder.childNodes)}
-setInterval(()=>{if(document.hidden||page!=='home'||sheet||win.pose)return;const s=winState();if(s.q.length||s.occ||s.night)return;const r=Math.random();win.idle=win.idle!=='lean'?'lean':r<.4?'peek':r<.7?'hidden':'sleep';win.sleepTaps=0;updateWin()},48000);
+const calmMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let winBusy=false;
+function swapWin(){const w=document.getElementById('win');if(!w)return;const holder=document.createElement('div');holder.innerHTML=windowScene();const old=w.nextElementSibling&&w.nextElementSibling.classList.contains('sill-open')?w.nextElementSibling:null;if(old)old.remove();w.replaceWith(...holder.childNodes)}
+function updateWin(){const w=document.getElementById('win');if(!w||page!=='home'||editing||winBusy)return;
+  const oldB=w.querySelector('.win-plum');const oldK=oldB?oldB.dataset.k:'';const oldRect=oldB?oldB.getBoundingClientRect():null;
+  const next=winState();const nextK=next.pose?next.pose+'-'+next.place:'';
+  if(oldK===nextK){swapWin();const i=document.querySelector('#win .win-plum img');if(i)i.style.animation='none';return}
+  const go=()=>{swapWin();if(calmMotion.matches)return;const nb=document.querySelector('#win .win-plum');if(!nb)return;const img=nb.querySelector('img');
+    if(!oldB){img.animate([{transform:(nb.classList.contains('flip')?'scaleX(-1) ':'')+'translateY(55%)'},{transform:(nb.classList.contains('flip')?'scaleX(-1) ':'')+'none'}],{duration:700,easing:'cubic-bezier(.2,.8,.3,1)'});return}
+    const r=nb.getBoundingClientRect();const dx=oldRect.left-r.left,dy=oldRect.top-r.top;
+    if(Math.abs(dx)>4||Math.abs(dy)>4)nb.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:750,easing:'cubic-bezier(.3,.7,.3,1)'});
+    else if(nextK.startsWith('surprised'))img.animate([{transform:'translateY(0)'},{transform:'translateY(-7%)'},{transform:'translateY(0)'}],{duration:450,easing:'ease-out'})};
+  if(oldB&&!next.pose&&!calmMotion.matches){winBusy=true;const img=oldB.querySelector('img');const a=img.animate([{transform:getComputedStyle(img).transform==='none'?'none':getComputedStyle(img).transform},{transform:(oldB.classList.contains('flip')?'scaleX(-1) ':'')+'translateY(65%)'}],{duration:600,easing:'ease-in',fill:'forwards'});a.onfinish=()=>{winBusy=false;go()};return}
+  go()}
+setInterval(()=>{if(document.hidden||page!=='home'||sheet||win.pose)return;const s=winState();if(s.q.length||s.occ||s.night)return;const r=Math.random();win.idle=win.idle!=='lean'?'lean':r<.3?'peek':r<.55?'read':r<.78?'hidden':'sleep';win.sleepTaps=0;updateWin()},48000);
 function onWin(kind){
   const s=winState();
   if(kind==='env'){openSill();return}
