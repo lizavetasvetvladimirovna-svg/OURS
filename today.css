@@ -189,3 +189,14 @@ h2{font-weight:500;letter-spacing:0}
 .plane{position:fixed;left:-50px;bottom:140px;z-index:9700;width:42px;pointer-events:none;animation:fly 1.8s cubic-bezier(.4,0,.3,1) forwards}
 .plane svg{width:100%;height:auto;filter:drop-shadow(0 4px 6px rgba(43,39,33,.2))}
 @keyframes fly{0%{transform:translate(0,0) rotate(-8deg)}40%{transform:translate(45vw,-120px) rotate(-18deg)}70%{transform:translate(75vw,-150px) rotate(4deg)}100%{transform:translate(110vw,-320px) rotate(-22deg);opacity:.9}}
+/* домик Плюма */
+.house2{background:#F3DBC2}
+.h-plum{position:absolute;z-index:3;left:9%;top:38%;width:27%}
+.h-plum img{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 6px rgba(70,45,30,.25))}
+.h-plum::after{content:'';position:absolute;left:18%;right:18%;bottom:2%;height:7%;border-radius:50%;background:rgba(90,64,54,.22);filter:blur(3px);z-index:-1}
+.h-plum.walkin{animation:hwalk 2.6s cubic-bezier(.35,.1,.4,1) both}
+.h-plum.walkin img{animation:hbob .42s ease-in-out infinite alternate}
+@keyframes hwalk{from{transform:translateX(-120%)}to{transform:translateX(55%)}}
+@keyframes hbob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-4%) rotate(2deg)}}
+.win.fromhouse{animation:winfade .6s ease both}
+.hhero{margin:6px -8px 0}
