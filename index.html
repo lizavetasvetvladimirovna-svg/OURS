@@ -30,7 +30,7 @@ html{scroll-padding-top:163px}
 .plum-form label{display:block;margin:10px 0}
 .plum-form select,.plum-form textarea{display:block;width:100%;margin-top:5px;font:inherit}
 .plum-mail-status:empty{display:none}
-</style><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="today.css?v=34" id="today-late"></head><body><script src="splash.js"></script><main id="root" class="app"></main><nav id="tabs" class="tabs"></nav><script type="module">
+</style><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="today.css?v=35" id="today-late"></head><body><script src="splash.js"></script><main id="root" class="app"></main><nav id="tabs" class="tabs"></nav><script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 const supabase=createClient('https://iuagoumuryvuixskuhbd.supabase.co','sb_publishable_ZMo7h_gZ7iBF6hOudkErMg_c3uxJeii');
 const cats=[['together','Время вместе','♡','Свидания и семейный досуг'],['health','Здоровье','✳','Записи к врачам и забота'],['travel','Путешествия','✈','Новые места и маршруты'],['shopping','Покупки','▣','Необходимое и желанное'],['memories','Наша история','▧','Важные моменты'],['luka','Мир Луки','☀','Детство и открытия'],['future','Наше будущее','✧','Цели и мечты'],['discuss','Обсудить','☏','Совместные решения'],['tasks','Семейные дела','✓','Важные задачи'],['traditions','Традиции','◷','Наши ритуалы'],['finance','Финансы','₽','Совместные планы']];
@@ -195,6 +195,7 @@ const CAT_PLUM={calendar:'056',tasks:'057',together:'097',health:'044',travel:'0
 const plumMini=(n,cls='')=>`<img class="pm ${cls}" src="${P(n)}" alt="" loading="lazy">`;
 function emptyPlum(n,text){return `<div class="empty-plum">${plumMini(n)}<span>${text}</span></div>`}
 let toastTimer;
+function paperPlane(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const el=document.createElement('div');el.className='plane';el.innerHTML='<svg viewBox="0 0 40 30"><path d="M2 14 38 2 26 28 19 18z" fill="#FBF8F2" stroke="#8C8376" stroke-width="1.2" stroke-linejoin="round"/><path d="M38 2 19 18l-2 9 4-7" fill="#EDE3D3" stroke="#8C8376" stroke-width="1.2" stroke-linejoin="round"/></svg>';document.body.appendChild(el);setTimeout(()=>el.remove(),1900)}
 function plumToast(n,text){let t=document.getElementById('ptoast');if(!t){t=document.createElement('div');t.id='ptoast';t.setAttribute('role','status');document.body.appendChild(t)}
   t.innerHTML=`<img src="${P(n)}" alt=""><span></span>`;t.querySelector('span').textContent=text;t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),2600)}
 /* ===== OURS v2 · «Сегодня», окно Плюма, вечер, моменты ===== */
@@ -222,7 +223,7 @@ const weHome=()=>{const h=new Date().getHours();return h>=19||h<5};
 const sillSeen=k=>{try{return localStorage.getItem('ours.sill.'+k)==='1'}catch{return false}};
 const sillMark=k=>{try{localStorage.setItem('ours.sill.'+k,'1')}catch{}};
 let sillNotes=[],evenings=[],photoUrls={},sheet=null;
-const win={pose:null,idle:'lean',sleepTaps:0,awakeUntil:0,delivered:new Set(),hold:null};
+const win={pose:null,idle:'lean',sleepTaps:0,awakeUntil:0,delivered:new Set(),hold:null,arrive:false,dropEnv:false};
 
 async function loadV2(){
   if(!user||!family)return;
@@ -255,7 +256,7 @@ function winState(){
   const fresh=q.find(x=>!win.delivered.has(x.key));
   if(reading){pose='search';place='curtain'}
   else if(win.pose)pose=win.pose;
-  else if(fresh){pose='hold';win.delivered.add(fresh.key);win.hold=fresh.key;setTimeout(()=>{if(win.hold===fresh.key){win.hold=null;updateWin()}},1600)}
+  else if(fresh){pose='hold';win.delivered.add(fresh.key);win.hold=fresh.key;win.arrive=true;setTimeout(()=>{if(win.hold===fresh.key){win.hold=null;win.dropEnv=true;updateWin()}},2800)}
   else if(win.hold)pose='hold';
   else if(occ)pose='joy';
   else if(q.length)pose='proud';
@@ -314,17 +315,30 @@ ${hearts}
 <path d="M66 182 H344 L356 196 H54z M54 196h302v15H54z" filter="url(#wpl2)" opacity=".45"/>
 ${cake}
 </svg>`}
+function winFx(s){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return '';
+  const md=today().slice(5),m=Number(md.slice(0,2));
+  const ny=md==='12-31'||md==='01-01'||md==='01-02';
+  const rnd=i=>((Math.sin(i*91.7+3.1)*43758.5)%1+1)%1;
+  let h='';
+  if(m===12||m<=2){h+=Array.from({length:22},(_,i)=>`<i class="fx-snow" style="left:${(rnd(i)*100).toFixed(1)}%;--d:${(6+rnd(i+40)*6).toFixed(1)}s;--t:-${(rnd(i+80)*10).toFixed(1)}s;--s:${(2+rnd(i+20)*3).toFixed(1)}px;--x:${(rnd(i+9)*24-12).toFixed(0)}px"></i>`).join('')}
+  const conf=ny||(s.occ&&s.occ.image!=='plum-wedding.webp');const hearts=md==='02-14'||(s.occ&&s.occ.image==='plum-wedding.webp');
+  if(conf){const c=['#D98E7A','#8FA3BC','#D8B160','#93A884','#C98C93','#F1E2CF'];h+=Array.from({length:18},(_,i)=>`<i class="fx-conf" style="left:${(18+rnd(i+5)*66).toFixed(1)}%;background:${c[i%6]};--d:${(4+rnd(i+7)*3).toFixed(1)}s;--t:-${(rnd(i+3)*6).toFixed(1)}s;--r:${(rnd(i+1)*720-360).toFixed(0)}deg"></i>`).join('')}
+  if(hearts){h+=Array.from({length:8},(_,i)=>`<i class="fx-heart" style="left:${(25+rnd(i+11)*55).toFixed(1)}%;--d:${(5+rnd(i+2)*3).toFixed(1)}s;--t:-${(rnd(i+6)*7).toFixed(1)}s">${IC.heart}</i>`).join('')}
+  if(ny){const c=['#F6C453','#D98E7A','#93A884','#8FA3BC'];h+=`<div class="fx-garland">${Array.from({length:13},(_,i)=>`<i style="left:${(22+i*5).toFixed(1)}%;top:${(15.5+Math.sin(Math.PI*i/12)*7).toFixed(1)}%;background:${c[i%4]};color:${c[i%4]};--t:-${(i*.37).toFixed(2)}s"></i>`).join('')}</div>`}
+  return h?`<div class="win-fx" aria-hidden="true">${h}</div>`:'';
+}
 function windowScene(){
   const s=winState();
   const box=s.pose?POSE_BOX[s.pose]||POSE_BOX.proud:null;
   const left=box?(s.place==='curtain'?box[0]+28:box[0]):0;
   const label=s.pose==='sleep'?'Плюм спит. Коснись, чтобы разбудить':s.pose?'Погладить Плюма':'Позвать Плюма';
-  return `<div class="win ${s.night?'night':''}" id="win">${winBack(s)}<button class="win-hit" data-win="call" aria-label="${s.pose?'Окно Плюма':'Позвать Плюма'}"></button><div class="win-room">${s.pose?`<button class="win-plum${s.place==='curtain'?' flip':''}${s.pose==='sleep'?' sleeping':''}" data-win="plum" data-k="${s.pose}-${s.place}" style="left:${left}%;top:${box[1]}%;width:${box[2]}%" aria-label="${label}"><img src="${plumPoses[s.pose]}" alt=""></button>`:''}</div>${winFront(s)}${s.env?`<button class="win-env" data-win="env" aria-label="Открыть записку на подоконнике"><svg viewBox="0 0 60 40"><rect x="1" y="1" width="58" height="38" rx="3" fill="#F6ECDC" stroke="#D8C6AC"/><path d="M2 3 30 24 58 3" fill="none" stroke="#CDB797" stroke-width="1.6"/><circle cx="30" cy="24" r="4.2" fill="#8E4F68"/></svg></button>`:''}</div>${s.q.length?`<button class="sill-open" data-sill="open">${IC.env}<b>${e(s.q[0].label)}</b><span>Открыть</span></button>`:''}`}
+  return `<div class="win ${s.night?'night':''}" id="win">${winBack(s)}<button class="win-hit" data-win="call" aria-label="${s.pose?'Окно Плюма':'Позвать Плюма'}"></button><div class="win-room">${s.pose?`<button class="win-plum${s.place==='curtain'?' flip':''}${s.pose==='sleep'?' sleeping':''}${s.pose==='hold'&&win.arrive?' arrive':''}" data-win="plum" data-k="${s.pose}-${s.place}" style="left:${left}%;top:${box[1]}%;width:${box[2]}%" aria-label="${label}"><img src="${plumPoses[s.pose]}" alt=""></button>`:''}</div>${winFront(s)}${winFx(s)}${s.env?`<button class="win-env${win.dropEnv?' drop':''}" data-win="env" aria-label="Открыть записку на подоконнике"><svg viewBox="0 0 60 40"><rect x="1" y="1" width="58" height="38" rx="3" fill="#F6ECDC" stroke="#D8C6AC"/><path d="M2 3 30 24 58 3" fill="none" stroke="#CDB797" stroke-width="1.6"/><circle cx="30" cy="24" r="4.2" fill="#8E4F68"/></svg></button>`:''}</div>${s.q.length?`<button class="sill-open" data-sill="open">${IC.env}<b>${e(s.q[0].label)}</b><span>Открыть</span></button>`:''}`}
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__oursWin={win,update:()=>updateWin()};
 const calmMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let winBusy=false;
 function swapWin(){const w=document.getElementById('win');if(!w)return;const holder=document.createElement('div');holder.innerHTML=windowScene();const old=w.nextElementSibling&&w.nextElementSibling.classList.contains('sill-open')?w.nextElementSibling:null;if(old)old.remove();w.replaceWith(...holder.childNodes)}
-function updateWin(){const w=document.getElementById('win');if(!w||page!=='home'||editing||winBusy)return;
+function updateWin(){const w=document.getElementById('win');if(!w||page!=='home'||editing||winBusy)return;setTimeout(()=>{win.arrive=false;win.dropEnv=false},50);
   const oldB=w.querySelector('.win-plum');const oldK=oldB?oldB.dataset.k:'';const oldRect=oldB?oldB.getBoundingClientRect():null;
   const next=winState();const nextK=next.pose?next.pose+'-'+next.place:'';
   if(oldK===nextK){swapWin();const i=document.querySelector('#win .win-plum img');if(i)i.style.animation='none';return}
@@ -679,7 +693,7 @@ mailbox.addEventListener('submit',async event => {
   if (scope !== mailboxScope()) return;
   if (!failure) mailDraft = '';
   mailStatus = failure ? 'Записка не отправилась. Попробуй ещё раз.' : '';
-  if (!failure) plumToast('080','Плюм понёс записку');
+  if (!failure) { plumToast('080','Плюм понёс записку'); paperPlane(); }
   drawMailbox();
   if (!failure) void playPlum('idea');
 });
