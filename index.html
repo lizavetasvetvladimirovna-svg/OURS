@@ -30,7 +30,7 @@ html{scroll-padding-top:163px}
 .plum-form label{display:block;margin:10px 0}
 .plum-form select,.plum-form textarea{display:block;width:100%;margin-top:5px;font:inherit}
 .plum-mail-status:empty{display:none}
-</style><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="today.css?v=31" id="today-late"></head><body><script src="splash.js"></script><main id="root" class="app"></main><nav id="tabs" class="tabs"></nav><script type="module">
+</style><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="today.css?v=32" id="today-late"></head><body><script src="splash.js"></script><main id="root" class="app"></main><nav id="tabs" class="tabs"></nav><script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 const supabase=createClient('https://iuagoumuryvuixskuhbd.supabase.co','sb_publishable_ZMo7h_gZ7iBF6hOudkErMg_c3uxJeii');
 const cats=[['together','Время вместе','♡','Свидания и семейный досуг'],['health','Здоровье','✳','Записи к врачам и забота'],['travel','Путешествия','✈','Новые места и маршруты'],['shopping','Покупки','▣','Необходимое и желанное'],['memories','Наша история','▧','Важные моменты'],['luka','Мир Луки','☀','Детство и открытия'],['future','Наше будущее','✧','Цели и мечты'],['discuss','Обсудить','☏','Совместные решения'],['tasks','Семейные дела','✓','Важные задачи'],['traditions','Традиции','◷','Наши ритуалы'],['finance','Финансы','₽','Совместные планы']];
@@ -474,7 +474,7 @@ function home(){
   const shop=open.filter(x=>x.category==='shopping').length;
   const unreadNotes=sillNotes.length;
   const nextRow=x=>`<button class="next" data-edit="${x.id}"><time>${e(hhmm(x.starts_at))}</time><span>${e(x.title)}</span><i>${IC.arrow}</i></button>`;
-  return `<h1 class="today-h">Сегодня</h1><div class="today-date">${now.getDate()} ${MONTHS_RU[now.getMonth()]}${occ?` · <i>${e(occ.title.replace(/^\S+\s/,''))}</i>`:''}</div><hr class="hair">
+  return `<h1 class="today-h">Сегодня</h1><div class="today-date">${now.getDate()} ${MONTHS_RU[now.getMonth()]}${occ?` · <i>${e(occ.title.replace(/^\S+\s/,''))}</i>`:''}</div><div class="today-tag">${ourTaglines[taglineIdx]}</div><hr class="hair">
 ${windowScene()}
 <div class="quick"><button class="q-task" data-quick="task">+ Дело</button><button class="q-eve" data-quick="evening">У нас есть вечер</button></div>
 ${eveningCard()}
