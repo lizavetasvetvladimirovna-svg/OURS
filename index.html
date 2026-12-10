@@ -193,4 +193,5 @@ supabase.auth.onAuthStateChange((_event,session)=>{let changed=session?.user?.id
 (async()=>{let {data:{session}}=await supabase.auth.getSession();user=session?.user||null;try{if(user)await load();else render()}catch(ex){msg(ex.message,true)}})();
 </script><script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 <script type="module" src="push.js"></script>
+<script type="module" src="chime.js"></script>
 </body></html>
