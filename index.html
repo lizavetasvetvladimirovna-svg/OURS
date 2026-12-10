@@ -151,7 +151,7 @@ async function noteAction(a){
     void playPlum('hop');await loadQuiet()})}
 }
 
-const kiraNote='С Новым годом, Кира! Я спрятала в этом приложении немного нашего времени. Будем находить его вместе?';
+const kiraNote='С Новым годом, родной! Я спрятала в этом приложении немного нашего времени. Будем находить его вместе?';
 function kiraGreeting(){
   if(!user||!family||user.id===family.created_by)return;
   const me=members.find(m=>m.user_id===user.id);if(!me||!/^кир/i.test((me.display_name||'').trim()))return;
