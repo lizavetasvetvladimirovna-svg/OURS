@@ -16,7 +16,7 @@
   document.head.appendChild(css);
 
   let done = false, timer;
-  const plumOnScreen = () => document.querySelector('.house, .t-plum, .kira-card, .auth-mascot');
+  const plumOnScreen = () => document.querySelector('.house, .win, .t-plum, .kira-card, .auth-mascot, #sheet:not([hidden])');
   const busy = () => document.hidden || document.getElementById('ours-splash') || document.getElementById('kira')
     || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))
     || !document.getElementById('tabs') || !document.getElementById('tabs').children.length || plumOnScreen();
