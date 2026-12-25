@@ -207,3 +207,26 @@ h2{font-weight:500;letter-spacing:0}
 @media(prefers-reduced-motion:reduce){.house2 .href{animation:none}}
 .wref{aspect-ratio:1946/994;margin-top:6px}
 .wref .href{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ev.nudge{box-shadow:inset 0 0 0 1.5px #C9A3B6}
+.ev-nudge{font-family:Forum,Georgia,serif;font-size:20px;color:var(--plum);margin:0 0 6px}
+.wk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.wk div{background:#F4EADB;border-radius:12px;padding:12px 8px;text-align:center}
+.wk b{display:block;font-family:Forum,Georgia,serif;font-weight:400;font-size:32px;line-height:1}
+.wk span{font-size:12px;color:var(--muted)}
+.fx-rain{position:absolute;top:-20px;width:1.2px;height:16px;background:linear-gradient(transparent,rgba(255,255,255,.75));transform:rotate(12deg);animation:rain var(--d) linear var(--t) infinite}
+@keyframes rain{to{transform:translate(-38px,270px) rotate(12deg)}}
+/* Плюм скучает */
+.sill-open.sad{background:#F3E6EA;border-color:#E6CFD8}
+.sill-open.sad svg{color:#B98A9F}
+/* комната Плюма */
+.room{position:relative;aspect-ratio:4/3;margin:6px -8px 0;border-radius:22px;overflow:hidden;background:radial-gradient(120% 100% at 30% 25%,#F6D3A0,#D9A46F 55%,#9A6740)}
+.room::after{content:'';position:absolute;left:0;right:0;bottom:0;height:18%;background:#B9875B;box-shadow:inset 0 3px 0 rgba(142,98,67,.5)}
+.room-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.room-plum{position:absolute;z-index:3;left:5%;bottom:5%;width:33%;filter:drop-shadow(0 8px 8px rgba(70,40,20,.25))}
+.r-shelves{position:absolute;z-index:2;right:4%;top:6%;width:56%;display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px}
+.r-slot{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border-bottom:5px solid #7E5638;padding-bottom:2px}
+.r-slot img{width:78%;height:70%;object-fit:contain}
+.r-slot small{font-size:9px;color:#5A3E2A;line-height:1.1;text-align:center;min-height:10px}
+.r-q{width:60%;height:58%;border:1.4px dashed rgba(90,62,42,.45);border-radius:8px;display:grid;place-items:center;color:rgba(90,62,42,.55);font-size:14px}
+.r-ph{width:76%;height:62%;border-radius:10px;background:rgba(251,248,242,.6);display:grid;place-items:center;text-align:center;font-size:9px;color:#5A3E2A;padding:2px}
+.r-slot:has(.r-ph) small{display:none}

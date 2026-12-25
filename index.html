@@ -30,7 +30,7 @@ html{scroll-padding-top:163px}
 .plum-form label{display:block;margin:10px 0}
 .plum-form select,.plum-form textarea{display:block;width:100%;margin-top:5px;font:inherit}
 .plum-mail-status:empty{display:none}
-</style><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="today.css?v=38" id="today-late"></head><body><script src="splash.js"></script><main id="root" class="app"></main><nav id="tabs" class="tabs"></nav><script type="module">
+</style><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="today.css?v=40" id="today-late"></head><body><script src="splash.js"></script><main id="root" class="app"></main><nav id="tabs" class="tabs"></nav><script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 const supabase=createClient('https://iuagoumuryvuixskuhbd.supabase.co','sb_publishable_ZMo7h_gZ7iBF6hOudkErMg_c3uxJeii');
 const cats=[['together','Время вместе','♡','Свидания и семейный досуг'],['health','Здоровье','✳','Записи к врачам и забота'],['travel','Путешествия','✈','Новые места и маршруты'],['shopping','Покупки','▣','Необходимое и желанное'],['memories','Наша история','▧','Важные моменты'],['luka','Мир Луки','☀','Детство и открытия'],['future','Наше будущее','✧','Цели и мечты'],['discuss','Обсудить','☏','Совместные решения'],['tasks','Семейные дела','✓','Важные задачи'],['traditions','Традиции','◷','Наши ритуалы'],['finance','Финансы','₽','Совместные планы']];
@@ -69,7 +69,7 @@ function tiles(noPlum){return `<div class="grid tiles2">${cats.map(([id,n,sym,d]
 const plumIdeas=["Пойти всей семьёй смотреть закат", "Устроить семейный кинопросмотр с пледами", "Приготовить завтрак вместе", "Найти новое место для прогулки", "Сыграть в настольную игру", "Испечь печенье и угостить соседей", "Построить шалаш из подушек", "Устроить пикник прямо дома на полу", "Сходить в парк и покормить уток", "Нарисовать общую картину", "Почитать вслух любимую сказку", "Устроить вечер без телефонов", "Сделать семейное фото в смешных шапках", "Потанцевать на кухне под любимую песню", "Сходить в кафе за горячим шоколадом", "Посадить что-нибудь на подоконнике", "Устроить вечер настольных игр с призами", "Сходить в музей или на выставку", "Собрать пазл всей семьёй", "Погулять по новому району и выбрать любимую улицу"];
 const plumReactions=['Плюм довольно мурчит.','Плюм смешно встряхивает ушками.','Плюм радуется и подпрыгивает.'];
 const plumSounds = { wake:'wake', purr:'purr', wiggle:'hum', hop:'found', idea:'idea', snuffle:'snuffle' };
-const plumPoses={sleep:'plum-sleep.webp',walk:'plum-walk.webp',hold:'plum-hold.webp',proud:'plum-proud.webp',joy:'plum-joy.webp',surprised:'plum-surprised.webp',search:'plum-search.webp',grumpy:'plum-grumpy.webp',read:'plum-read.webp'};
+const plumPoses={sleep:'plum-sleep.webp',walk:'plum-walk.webp',hold:'plum-hold.webp',proud:'plum-proud.webp',joy:'plum-joy.webp',surprised:'plum-surprised.webp',search:'plum-search.webp',grumpy:'plum-grumpy.webp',read:'plum-read.webp',sad:'plum-sad.webp'};
 Object.values(plumPoses).forEach(src=>{const i=new Image();i.src=src});
 let plumPose='sleep', plumPets=[], plumPoseTimers=[];
 function setPlum(pose,motion,msg){plumPose=pose;if(motion)plumMotion=motion;if(msg)plumMessage=msg;const card=root.querySelector('.plum');if(!card)return;const pet=card.querySelector('[data-plum="pet"]');pet.className='plum-face '+plumMotion;pet.querySelector('img').src=plumPoses[pose];if(msg)card.querySelector('[role="status"]').textContent=msg}
@@ -161,7 +161,8 @@ async function noteAction(a){
 }
 
 const kiraNote='С Новым годом, родной! Я спрятала в этом приложении немного нашего времени. Будем находить его вместе?';
-function kiraGreeting(){
+function kiraPending(){if(!user||!family||user.id===family.created_by)return false;const me=members.find(m=>m.user_id===user.id);if(!me||!/^кир/i.test((me.display_name||'').trim()))return false;try{return localStorage.getItem('ours.kira.'+user.id)!=='1'}catch{return false}}
+function kiraGreeting(){return;
   if(!user||!family||user.id===family.created_by)return;
   const me=members.find(m=>m.user_id===user.id);if(!me||!/^кир/i.test((me.display_name||'').trim()))return;
   try{if(localStorage.getItem('ours.kira.'+user.id)==='1')return}catch{}
@@ -236,15 +237,25 @@ async function loadV2(){
 async function refreshV2(){await loadV2();render();if(sheet)drawSheet()}
 
 /* ---------- очередь на подоконнике ---------- */
+function weekStats(){const since=Date.now()-7*864e5;const recent=x=>new Date(x.updated_at||x.created_at).getTime()>=since;
+  const done=entries.filter(x=>x.status==='done'&&x.category!=='memories'&&recent(x)).length;
+  const evs=evenings.filter(x=>x.event_id).length+entries.filter(x=>x.details&&x.details.evening_id&&recent(x)).length;
+  const mo=entries.filter(x=>x.category==='memories'&&x.details&&x.details.moment&&recent(x));
+  const best=mo[0];if(best&&!photoUrls[best.details.photo])void photoUrl(best.details.photo).then(()=>{if(sheet&&sheet.type==='week')drawSheet()});
+  const idea=pickIdeas('two',300)[0];
+  return {done,evenings:Math.max(evs,0),moments:mo.length,best:best&&best.title,photo:best&&photoUrls[best.details.photo],idea:idea&&idea.title}}
+function weekDue(){const d=new Date();return (d.getDay()===0&&d.getHours()>=17)||window.__oursWeek}
 function activeEvening(){return evenings.find(x=>x.day===today())}
 function yearAgoMoment(){const md=today().slice(5);return entries.find(x=>x.category==='memories'&&x.details&&x.details.moment&&x.due_date&&x.due_date.slice(5)===md&&x.due_date<today())}
 function sillQueue(){
   const q=[];
+  if(kiraPending())q.push({kind:'kira',key:'kira',label:'Записка · '+nameOf(family.created_by)});
   for(const n of sillNotes)q.push({kind:'personal',key:'p'+n.id,note:n,label:'Записка · '+nameOf(n.sender_id)});
   const ev=activeEvening();
   if(ev&&ev.matched_option&&!ev.event_id&&!sillSeen('ev'+ev.id))q.push({kind:'match',key:'ev'+ev.id,ev,label:members.length===2?'Плюм: оба за':'Плюм: все за'});
   const pn=todaysNote();let pnSeen=false;try{pnSeen=localStorage.getItem('ours.note.'+(pn&&pn.id))==='1'}catch{}
   if(pn&&!pnSeen)q.push({kind:'surprise',key:'s'+pn.id,entry:pn,label:'Плюм что-то принёс'});
+  if(weekDue()&&!sillSeen('wk'+today()))q.push({kind:'week',key:'wk'+today(),label:'Плюм подвёл итоги недели'});
   const mo=yearAgoMoment();if(mo&&!sillSeen('mo'+mo.id+today()))q.push({kind:'moment',key:'mo'+mo.id+today(),entry:mo,label:'В этот день, '+(Number(today().slice(0,4))-Number(mo.due_date.slice(0,4))===1?'год назад':mo.due_date.slice(0,4))});
   return q;
 }
@@ -260,6 +271,7 @@ function winState(){
   else if(win.hold)pose='hold';
   else if(occ)pose='joy';
   else if(q.length)pose='proud';
+  else if(plumMisses())pose='sad';
   else if(night||win.idle==='sleep')pose='sleep';
   else if(win.idle==='peek'){pose='search';place='curtain'}
   else if(win.idle==='hidden')pose=null;
@@ -269,7 +281,7 @@ function winState(){
 }
 const POSE_BOX={ // left/top/width в % окна 400×232
   proud:[26,22,37],hold:[24,22,41],joy:[25,24,40],surprised:[26,22,38],grumpy:[26,22,37],
-  search:[27,26,40],sleep:[23,40,46],read:[25,25,40]};
+  search:[27,26,40],sleep:[23,40,46],read:[25,25,40],sad:[26,24,37]};
 function winBack(s){
   const night=s.night,occ=s.occ,eve=s.part==='evening'||night;
   const room=night?['#FFD08A','#B8723A','#4E2C18']:eve?['#FAD39A','#C2834A','#6E4225']:['#F6D3A0','#C98E58','#8B5A35'];
@@ -323,7 +335,8 @@ function winFx(s){
   const ny=md==='12-31'||md==='01-01'||md==='01-02';
   const rnd=i=>((Math.sin(i*91.7+3.1)*43758.5)%1+1)%1;
   let h='';
-  if(m===12||m<=2){h+=Array.from({length:22},(_,i)=>`<i class="fx-snow" style="left:${(rnd(i)*100).toFixed(1)}%;--d:${(6+rnd(i+40)*6).toFixed(1)}s;--t:-${(rnd(i+80)*10).toFixed(1)}s;--s:${(2+rnd(i+20)*3).toFixed(1)}px;--x:${(rnd(i+9)*24-12).toFixed(0)}px"></i>`).join('')}
+  if(window.__oursWeather==='rain'){h+=Array.from({length:34},(_,i)=>`<i class="fx-rain" style="left:${(rnd(i)*104-2).toFixed(1)}%;--d:${(.55+rnd(i+30)*.35).toFixed(2)}s;--t:-${(rnd(i+60)*1).toFixed(2)}s"></i>`).join('')}
+  else if(window.__oursWeather==='snow'||(!window.__oursWeather&&(m===12||m<=2))){h+=Array.from({length:22},(_,i)=>`<i class="fx-snow" style="left:${(rnd(i)*100).toFixed(1)}%;--d:${(6+rnd(i+40)*6).toFixed(1)}s;--t:-${(rnd(i+80)*10).toFixed(1)}s;--s:${(2+rnd(i+20)*3).toFixed(1)}px;--x:${(rnd(i+9)*24-12).toFixed(0)}px"></i>`).join('')}
   const conf=ny||(s.occ&&s.occ.image!=='plum-wedding.webp');const hearts=md==='02-14'||(s.occ&&s.occ.image==='plum-wedding.webp');
   if(conf){const c=['#D98E7A','#8FA3BC','#D8B160','#93A884','#C98C93','#F1E2CF'];h+=Array.from({length:18},(_,i)=>`<i class="fx-conf" style="left:${(18+rnd(i+5)*66).toFixed(1)}%;background:${c[i%6]};--d:${(4+rnd(i+7)*3).toFixed(1)}s;--t:-${(rnd(i+3)*6).toFixed(1)}s;--r:${(rnd(i+1)*720-360).toFixed(0)}deg"></i>`).join('')}
   if(hearts){h+=Array.from({length:8},(_,i)=>`<i class="fx-heart" style="left:${(25+rnd(i+11)*55).toFixed(1)}%;--d:${(5+rnd(i+2)*3).toFixed(1)}s;--t:-${(rnd(i+6)*7).toFixed(1)}s">${IC.heart}</i>`).join('')}
@@ -336,8 +349,8 @@ function windowScene(){
   const box=s.pose?POSE_BOX[s.pose]||POSE_BOX.proud:null;
   const left=box?(s.place==='curtain'?box[0]+28:box[0]):0;
   const label=s.pose==='sleep'?'Плюм спит. Коснись, чтобы разбудить':s.pose?'Погладить Плюма':'Позвать Плюма';
-  const fade=win.fromHouse;win.fromHouse=false;return `<div class="win ${s.night?'night':''}${fade?' fromhouse':''}" id="win">${winBack(s)}<button class="win-hit" data-win="call" aria-label="${s.pose?'Окно Плюма':'Позвать Плюма'}"></button><div class="win-room">${s.pose?`<button class="win-plum${s.place==='curtain'?' flip':''}${s.pose==='sleep'?' sleeping':''}${s.pose==='hold'&&win.arrive?' arrive':''}" data-win="plum" data-k="${s.pose}-${s.place}" style="left:${left}%;top:${box[1]}%;width:${box[2]}%" aria-label="${label}"><img src="${plumPoses[s.pose]}" alt=""></button>`:''}</div>${winFront(s)}${winFx(s)}${s.env?`<button class="win-env${win.dropEnv?' drop':''}" data-win="env" aria-label="Открыть записку на подоконнике"><svg viewBox="0 0 60 40"><rect x="1" y="1" width="58" height="38" rx="3" fill="#F6ECDC" stroke="#D8C6AC"/><path d="M2 3 30 24 58 3" fill="none" stroke="#CDB797" stroke-width="1.6"/><circle cx="30" cy="24" r="4.2" fill="#8E4F68"/></svg></button>`:''}</div>${s.q.length?`<button class="sill-open" data-sill="open">${IC.env}<b>${e(s.q[0].label)}</b><span>Открыть</span></button>`:''}`}
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__oursWin={win,update:()=>updateWin()};
+  const fade=win.fromHouse;win.fromHouse=false;return `<div class="win ${s.night?'night':''}${fade?' fromhouse':''}" id="win">${winBack(s)}<button class="win-hit" data-win="call" aria-label="${s.pose?'Окно Плюма':'Позвать Плюма'}"></button><div class="win-room">${s.pose?`<button class="win-plum${s.place==='curtain'?' flip':''}${s.pose==='sleep'?' sleeping':''}${s.pose==='hold'&&win.arrive?' arrive':''}" data-win="plum" data-k="${s.pose}-${s.place}" style="left:${left}%;top:${box[1]}%;width:${box[2]}%" aria-label="${label}"><img src="${plumPoses[s.pose]}" alt=""></button>`:''}</div>${winFront(s)}${winFx(s)}${s.env?`<button class="win-env${win.dropEnv?' drop':''}" data-win="env" aria-label="Открыть записку на подоконнике"><svg viewBox="0 0 60 40"><rect x="1" y="1" width="58" height="38" rx="3" fill="#F6ECDC" stroke="#D8C6AC"/><path d="M2 3 30 24 58 3" fill="none" stroke="#CDB797" stroke-width="1.6"/><circle cx="30" cy="24" r="4.2" fill="#8E4F68"/></svg></button>`:''}</div>${s.q.length?`<button class="sill-open" data-sill="open">${IC.env}<b>${e(s.q[0].label)}</b><span>Открыть</span></button>`:s.pose==='sad'?`<button class="sill-open sad" data-quick="evening">${IC.heart}<b>Плюм скучает: на этой неделе вы ещё не были вместе</b><span>Вечер</span></button>`:''}`}
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__oursWin={win,update:()=>updateWin(),dbg:()=>({fam:family&&family.created_at,score:togetherScore(7),miss:plumMisses(),n:entries.length})};
 const calmMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let winBusy=false;
 function swapWin(){const w=document.getElementById('win');if(!w)return;const holder=document.createElement('div');holder.innerHTML=windowScene();const old=w.nextElementSibling&&w.nextElementSibling.classList.contains('sill-open')?w.nextElementSibling:null;if(old)old.remove();w.replaceWith(...holder.childNodes)}
@@ -363,6 +376,7 @@ function onWin(kind){
     win.sleepTaps=0;win.idle='lean';win.awakeUntil=Date.now()+90000;win.pose='surprised';void playPlum('wake');updateWin();
     setTimeout(()=>{win.pose=null;updateWin()},1500);return}
   if(s.q.length){openSill();return}
+  if(s.pose==='sad'){win.comforted=Date.now();win.pose='joy';void playPlum('purr');updateWin();plumToast('020','Плюм ждёт ваш вечер');setTimeout(()=>{win.pose=null;updateWin()},1600);return}
   win.pose='joy';void playPlum('purr');updateWin();setTimeout(()=>{win.pose=null;if(win.idle!=='lean')win.idle='lean';updateWin()},1500);
 }
 
@@ -371,6 +385,8 @@ const sheetEl=document.createElement('div');sheetEl.id='sheet';sheetEl.hidden=tr
 function openSheet(s){sheet=s;drawSheet();updateWin()}
 function closeSheet(){sheet=null;sheetEl.hidden=true;sheetEl.innerHTML='';render()}
 function openSill(){const it=sillQueue()[0];if(!it)return;
+  if(it.kind==='kira'){try{localStorage.setItem('ours.kira.'+user.id,'1')}catch{};openSheet({type:'kira',reading:true});void playPlum('idea');return}
+  if(it.kind==='week'){sillMark(it.key);openSheet({type:'week',reading:true});return}
   if(it.kind==='personal'){openSheet({type:'personal',note:it.note,reading:true});void playPlum('idea');supabase.from('plum_notes').update({read_at:new Date().toISOString()}).eq('id',it.note.id).then(()=>{sillNotes=sillNotes.filter(n=>n.id!==it.note.id)});return}
   if(it.kind==='match'){sillMark(it.key);openSheet({type:'match',ev:it.ev,reading:true});return}
   if(it.kind==='surprise'){try{localStorage.setItem('ours.note.'+it.entry.id,'1')}catch{};openSheet({type:'surprise',id:it.entry.id,reading:true});void playPlum('idea');return}
@@ -385,6 +401,8 @@ function drawSheet(){
   else if(s.type==='surprise'){const en=entries.find(x=>x.id===s.id);if(!en){closeSheet();return}const votes=(en.details&&en.details.votes)||{};const mine=!!votes[user.id];const all=members.length>0&&members.every(m=>votes[m.user_id]);h=`<h2>Записка от Плюма</h2><div class="meta">${members.map(m=>e(m.display_name)+(votes[m.user_id]?' ♡':'')).join(' · ')}</div><div class="paper">${e(en.title)}</div><div class="sh-act">${all?`<button class="btn" data-sh="surprise-time">Выбрать время</button>`:`<button class="btn${mine?' alt':''}" data-sh="surprise-vote">${mine?'Передумать':'Хочу ♡'}</button>`}<button class="btn alt" data-sh="close">Закрыть</button></div>`}
   else if(s.type==='moment'){const en=s.entry;const url=photoUrls[en.details.photo];if(!url)void photoUrl(en.details.photo).then(()=>{if(sheet===s)drawSheet()});h=`<h2>В этот день</h2><div class="meta">${e(date(en.due_date))} ${e(en.due_date.slice(0,4))}</div>${url?`<img class="sh-photo" src="${e(url)}" alt="">`:'<div class="paper">Загружаю фото…</div>'}<div class="paper">${e(en.title)}</div><div class="sh-act"><button class="btn" data-sh="close">Закрыть</button></div>`}
   else if(s.type==='evening'){const kids=s.company||'two',mins=s.minutes||150;h=`<h2>У нас есть вечер</h2><div class="meta">Плюм подберёт до трёх идей из ваших сохранённых</div><label>С кем</label><div class="chips">${[['two','Вдвоём'],['luka','С Лукой']].map(([k,t])=>`<button class="chip" data-sh="co" data-v="${k}" aria-pressed="${kids===k}">${t}</button>`).join('')}</div><label>Сколько у нас времени</label><div class="chips">${[[60,'Час'],[150,'2–3 часа'],[300,'Весь вечер']].map(([k,t])=>`<button class="chip" data-sh="min" data-v="${k}" aria-pressed="${mins===k}">${t}</button>`).join('')}</div>${s.empty?'<div class="empty-plum"><img class="pm" src="plum/017.webp" alt=""><span>Подходящих идей пока нет. Сохраните пару во «Время вместе», и Плюм начнёт подбирать.</span></div>':''}<div class="sh-act">${s.empty?'<button class="btn" data-sh="add-idea">Сохранить идею</button>':'<button class="btn" data-sh="pick">Подобрать идеи</button>'}<button class="btn alt" data-sh="close">Отмена</button></div>`}
+  else if(s.type==='kira'){const from=nameOf(family.created_by);h=`<h2>Записка</h2><div class="meta">${e(from)} · с Новым годом</div><div class="paper sign" data-sign="${e(from)}">${e(kiraNote)}</div><div class="sh-act"><button class="btn" data-sh="kira-yes">Будем!</button><button class="btn alt" data-sh="kira-hug">Обнять Плюма</button></div>`}
+  else if(s.type==='week'){const w=weekStats();h=`<h2>Наша неделя</h2><div class="meta">Плюм подвёл итоги</div>${w.photo?`<img class="sh-photo" src="${e(w.photo)}" alt="">`:''}<div class="wk"><div><b>${w.done}</b><span>дел сделали</span></div><div><b>${w.evenings}</b><span>${w.evenings===1?'вечер вместе':'вечера вместе'}</span></div><div><b>${w.moments}</b><span>моментов</span></div></div>${w.best?`<p class="quiet" style="margin-top:12px">Лучший момент: ${e(w.best)}</p>`:''}${w.idea?`<div class="paper" style="margin-top:12px">На эту неделю Плюм предлагает: ${e(w.idea)}</div>`:''}<div class="sh-act"><button class="btn" data-sh="close">Спасибо, Плюм</button></div>`}
   else if(s.type==='stickers'){h=`<h2>Стикеры</h2><div class="meta">Плюм передаст</div><div class="stk-grid">${STICKERS.map(n=>`<button data-sh="stk" data-v="${n}" aria-label="Стикер ${n}"><img src="${P(n)}" alt="" loading="lazy"></button>`).join('')}</div>`}
   else if(s.type==='task'){const when=s.when||'today';h=`<h2>Новое дело</h2><div class="meta">Увидит вся семья. Кто-то сможет взять его на себя</div><input class="control" id="sh-title" maxlength="300" placeholder="Например, забрать посылку" value="${e(s.title||'')}"><label style="margin-top:12px">Когда</label><div class="chips">${[['today','Сегодня'],['tomorrow','Завтра'],['none','Без даты']].map(([k,t])=>`<button class="chip" data-sh="when" data-v="${k}" aria-pressed="${when===k}">${t}</button>`).join('')}</div><div class="sh-act"><button class="btn" data-sh="add-task">Добавить</button><button class="btn alt" data-sh="close">Отмена</button></div>`}
   else if(s.type==='moment-new'){h=`<h2>Сохранить момент</h2><div class="meta">Фото видит только ваша семья</div><input class="control" type="file" id="sh-file" accept="image/*"><div class="row2" style="margin-top:12px"><div><label>Дата</label><input class="control" type="date" id="sh-d" value="${today()}"></div><div></div></div><label>Подпись</label><input class="control" id="sh-cap" maxlength="140" placeholder="Первый снег у дома"><div class="sh-act"><button class="btn" data-sh="save-moment" ${s.busy?'disabled':''}>${s.busy?'Сохраняю…':'Сохранить'}</button><button class="btn alt" data-sh="close">Отмена</button></div>${s.err?`<p class="quiet">${e(s.err)}</p>`:''}`}
@@ -394,6 +412,8 @@ sheetEl.addEventListener('click',async ev=>{
   if(ev.target===sheetEl){closeSheet();return}
   const b=ev.target.closest('[data-sh]');if(!b)return;const a=b.dataset.sh,s=sheet;
   if(a==='close'){closeSheet();return}
+  if(a==='kira-yes'){closeSheet();plumToast('002','Будем!');return}
+  if(a==='kira-hug'){closeSheet();win.pose='joy';void playPlum('purr');updateWin();setTimeout(()=>{win.pose=null;updateWin()},1800);return}
   if(a==='stk'){closeSheet();sendChat('plum/'+b.dataset.v,'sticker');return}
   if(a==='reply'){mailRecipient=b.dataset.to;sheet=null;sheetEl.hidden=true;page='notes';render();setTimeout(()=>document.querySelector('.plum-form textarea')?.focus(),50);return}
   if(a==='co'){s.company=b.dataset.v;s.empty=false;drawSheet();return}
@@ -436,7 +456,8 @@ function eveningCard(){
   const ev2=ev.event_id&&entries.find(x=>x.id===ev.event_id);
   const others=members.filter(m=>m.user_id!==user.id&&!(votes[m.user_id]||[]).length).map(m=>m.display_name);
   const foot=ev2?`<span>В календаре · ${e(hhmm(ev2.starts_at))} · ${e(ev2.title)}</span>`:ev.matched_option?`<span>${members.length===2?'Оба за':'Все за'}</span><button class="btn" data-evsched="${ev.id}">Выбрать время</button>`:`<span>${others.length?'Ждём: '+e(others.join(', ')):'Отметь, что нравится'}</span>`;
-  return `<section class="ev"><div class="ev-h"><b>Наш вечер</b><span>${ev.company==='luka'?'С Лукой':'Вдвоём'} · ${ev.minutes<=60?'час':ev.minutes<=150?'2–3 часа':'весь вечер'}</span></div>${opts.map(o=>{const v=voted(o.id),mine=(votes[user.id]||[]).includes(o.id);return `<div class="ev-o${ev.matched_option===o.id?' match':''}"><span class="t">${e(o.title)}</span><span class="who">${v.map(m=>`<span title="${e(m.display_name)}">${e(m.display_name.slice(0,1))}</span>`).join('')}</span>${ev2?'':`<button class="heart" data-evvote="${ev.id}" data-opt="${o.id}" aria-pressed="${mine}" aria-label="${mine?'Убрать отметку':'Нравится'}: ${e(o.title)}">${IC.heart}</button>`}</div>`}).join('')}<div class="ev-f">${foot}</div></section>`}
+  const nudge=!ev2&&!ev.matched_option&&ev.created_by!==user.id&&!(votes[user.id]||[]).length;
+  return `<section class="ev${nudge?' nudge':''}">${nudge?`<div class="ev-nudge">${e(nameOf(ev.created_by))} уже выбрал${/а$|я$/.test(nameOf(ev.created_by))?'а':''}. А ты?</div>`:''}<div class="ev-h"><b>Наш вечер</b><span>${ev.company==='luka'?'С Лукой':'Вдвоём'} · ${ev.minutes<=60?'час':ev.minutes<=150?'2–3 часа':'весь вечер'}</span></div>${opts.map(o=>{const v=voted(o.id),mine=(votes[user.id]||[]).includes(o.id);return `<div class="ev-o${ev.matched_option===o.id?' match':''}"><span class="t">${e(o.title)}</span><span class="who">${v.map(m=>`<span title="${e(m.display_name)}">${e(m.display_name.slice(0,1))}</span>`).join('')}</span>${ev2?'':`<button class="heart" data-evvote="${ev.id}" data-opt="${o.id}" aria-pressed="${mine}" aria-label="${mine?'Убрать отметку':'Нравится'}: ${e(o.title)}">${IC.heart}</button>`}</div>`}).join('')}<div class="ev-f">${foot}</div></section>`}
 async function eveningVote(evId,opt,on){
   const ev=evenings.find(x=>x.id===evId);if(ev){const v={...(ev.votes||{})};const mine=(v[user.id]||[]).filter(x=>x!==opt);if(on)mine.push(opt);v[user.id]=mine;ev.votes=v;render()}
   const {data,error:err}=await supabase.rpc('evening_vote',{p_evening:evId,p_option:opt,p_on:on});
@@ -487,6 +508,53 @@ function takeCtl(x){
   return `<span class="taken">Берёт ${e(nameOf(x.assignee_id))}</span>`}
 async function setAssignee(id,uid){const x=entries.find(z=>z.id===id);if(x){x.assignee_id=uid;render()}const {error:err}=await supabase.from('family_entries').update({assignee_id:uid}).eq('id',id);if(err)msg('Не получилось. Попробуйте ещё раз.',true);await loadQuiet()}
 
+
+/* ---------- погода за окном ---------- */
+const WX_KEY='ours.wx';
+function wxEnabled(){try{return !!localStorage.getItem(WX_KEY)}catch{return false}}
+async function wxRefresh(force){
+  let st=null;try{st=JSON.parse(localStorage.getItem(WX_KEY)||'null')}catch{}
+  if(!st)return;
+  if(!force&&st.at&&Date.now()-st.at<30*60e3){window.__oursWeather=st.kind;return}
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${st.lat.toFixed(2)}&longitude=${st.lon.toFixed(2)}&current=weather_code`);const j=await r.json();const c=j.current&&j.current.weather_code;
+    const kind=c==null?'':(c>=71&&c<=77)||c===85||c===86?'snow':(c>=51&&c<=67)||(c>=80&&c<=82)||c>=95?'rain':(c===45||c===48)?'fog':'clear';
+    st.kind=kind;st.at=Date.now();localStorage.setItem(WX_KEY,JSON.stringify(st));window.__oursWeather=kind;if(page==='home')updateWin()}catch{}
+}
+function wxEnable(){
+  if(!navigator.geolocation){plumToast('017','Телефон не даёт узнать погоду');return}
+  navigator.geolocation.getCurrentPosition(pos=>{try{localStorage.setItem(WX_KEY,JSON.stringify({lat:pos.coords.latitude,lon:pos.coords.longitude}))}catch{};void wxRefresh(true).then(()=>{plumToast('053','Теперь за окном ваша погода');render()})},()=>plumToast('017','Без доступа к месту погоду не узнать'),{maximumAge:36e5,timeout:15000});
+}
+function wxDisable(){try{localStorage.removeItem(WX_KEY)}catch{};window.__oursWeather='';render()}
+void wxRefresh();setInterval(()=>{if(!document.hidden)void wxRefresh()},10*60e3);
+
+/* ---------- Плюм скучает ---------- */
+function togetherScore(days){const since=Date.now()-days*864e5;
+  const t=x=>{const d=x.starts_at||x.updated_at||x.created_at;return d&&new Date(d).getTime()>=since&&new Date(d).getTime()<=Date.now()+864e5};
+  return entries.filter(x=>x.visibility==='shared'&&t(x)&&((x.details&&x.details.evening_id)||(x.category==='together'&&x.status!=='idea')||(x.category==='memories'&&x.details&&x.details.moment)||(x.category==='luka'&&x.status==='done'))).length}
+function plumMisses(){
+  if(!family||!family.created_at)return false;
+  if(Date.now()-new Date(family.created_at).getTime()<10*864e5)return false; // первые дни Плюм не грустит
+  const m=new Date();if(m.getMonth()===11&&m.getDate()>=28||m.getMonth()===0&&m.getDate()<=8)return false; // и в новогодние праздники
+  if(win.comforted&&Date.now()-win.comforted<6*36e5)return false;
+  return togetherScore(7)===0;
+}
+
+/* ---------- комната Плюма ---------- */
+const ROOM_ITEMS=[
+ ['shell','Ракушка','за первую прогулку вместе',1],['frame','Фото в рамке','за первый момент',3],['drawing','Рисунок Луки','за время с Лукой',5],
+ ['book','Книга','за тихий вечер',8],['plant','Цветок в горшке','за неделю заботы',11],['garland','Гирлянда','за праздник вместе',15],
+ ['blanket','Плед','за киновечер',20],['cocoa','Кружка какао','за зимний вечер',25],['boat','Кораблик','за путешествие',30],
+ ['cone','Шишка','за прогулку в лесу',36],['candle','Свеча','за ужин вдвоём',42],['star','Звезда','за целый год вместе',50]];
+function roomPoints(){return entries.filter(x=>x.visibility==='shared'&&(x.status==='done'||(x.details&&x.details.evening_id)||(x.details&&x.details.moment))).length}
+const roomArt=id=>'room/'+id+'.webp';
+let roomHave={};
+function roomScreen(){
+  const pts=roomPoints();const got=ROOM_ITEMS.filter(i=>pts>=i[3]);const next=ROOM_ITEMS.find(i=>pts<i[3]);
+  const slot=(i,k)=>{const has=pts>=i[3];return `<div class="r-slot${has?' has':''}" title="${e(i[1])}">${has?(roomHave[i[0]]===false?`<span class="r-ph">${e(i[1])}</span>`:`<img src="${roomArt(i[0])}" alt="${e(i[1])}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'r-ph',textContent:'${e(i[1])}'}))">`):'<span class="r-q">?</span>'}<small>${has?e(i[1]):''}</small></div>`};
+  return `<h1 class="headline">Комната Плюма</h1><p class="intro">Каждое ваше общее дело приносит сюда что-то новое</p>
+<div class="room"><img class="room-bg" src="room/room.webp" alt="" onerror="this.remove()"><img class="room-plum" src="${plumPoses.proud}" alt="Плюм дома"><div class="r-shelves">${ROOM_ITEMS.map(slot).join('')}</div></div>
+<p class="muted" style="margin:12px 0 0">${got.length} ${got.length===1?'вещь':got.length>=2&&got.length<=4?'вещи':'вещей'} в комнате.${next?` Следующая: ${e(next[1].toLowerCase())}, ${e(next[2])}. Ещё ${next[3]-pts} ${next[3]-pts===1?'общее дело':'общих дела'}`:' Комната собрана!'}</p>`}
+
 /* ---------- экраны ---------- */
 function todoRow(x){return `<div class="todo"><input type="checkbox" aria-label="Готово: ${e(x.title)}" data-done="${x.id}" ${x.status==='done'?'checked':''}><span class="t">${e(x.title)}${x.due_date&&x.due_date<today()?'<small>с '+e(date(x.due_date))+'</small>':''}</span>${takeCtl(x)}</div>`}
 function home(){
@@ -511,9 +579,9 @@ ${evening?`<section class="blk"><div class="blk-h"><h3>Завтра</h3><small>$
 ${polls.length?`<section class="blk"><div class="blk-h"><h3>Когда соберёмся</h3></div>${polls.map(x=>{const p=x.details.poll,mine=(p.votes&&p.votes[user.id]||[]).length;return `<button class="more-row" data-edit="${x.id}">${e(x.title)}<span>${mine?'Ждём остальных':'Отметьте время'}</span></button>`}).join('')}</section>`:''}
 <nav class="links"><button data-nav="notes">${IC.note}Записки${unreadNotes?'<b></b>':''}</button><i></i><button data-nav="shopping">${IC.cart}Покупки</button><i></i><button data-nav="moments">${IC.photo}Моменты</button></nav>`}
 function notesScreen(){return `<h1 class="headline">Записки</h1><div class="win wref"><img class="href" src="window-ref.webp" alt="Плюм кладёт записку на подоконник"></div><p class="muted" style="margin:8px 0 14px">Плюм отнесёт записку и положит на подоконник</p><div id="plum-mail-slot"></div>`}
-function moreScreen(){return `<h1 class="headline">Ещё</h1><button class="more-row" data-nav="notes">Записки<span>${sillNotes.length?'новая':''}</span></button><button class="more-row" data-nav="moments">Моменты<span></span></button><button class="more-row" data-plumsound="1">Звук Плюма<span>${plumSound?'включён':'выключен'}</span></button><button class="more-row" data-signout>Выйти<span></span></button><h2 style="margin-top:28px">Разделы</h2>${tiles()}`}
+function moreScreen(){return `<h1 class="headline">Ещё</h1><button class="more-row" data-nav="notes">Записки<span>${sillNotes.length?'новая':''}</span></button><button class="more-row" data-nav="moments">Моменты<span></span></button><button class="more-row" data-nav="room">Комната Плюма<span>${ROOM_ITEMS.filter(i=>roomPoints()>=i[3]).length} из ${ROOM_ITEMS.length}</span></button><button class="more-row" data-wx="1">Погода в окне<span>${wxEnabled()?'включена':'выключена'}</span></button><button class="more-row" data-plumsound="1">Звук Плюма<span>${plumSound?'включён':'выключен'}</span></button><button class="more-row" data-signout>Выйти<span></span></button><h2 style="margin-top:28px">Разделы</h2>${tiles()}`}
 function header(){return `<header class="hdr"><span class="wordmark">ours</span><button class="me" data-nav="family" aria-label="Семья и профиль">${IC.me}</button></header>`}
-function showNav(){tabs.style.display=(!user||!family||editing)?'none':'flex';tabs.innerHTML=[['home','Сегодня'],['calendar','Календарь'],['chat','Чат'],['family','Семья'],['more','Ещё']].map(([p,t])=>{const cur=page===p||(p==='more'&&['more','spaces','notes','moments',...cats.map(c=>c[0])].includes(page));const icon=p==='home'?(cur?IC.homeOn:IC.home):p==='calendar'?IC.cal:p==='chat'?IC.chat:p==='family'?IC.fam:IC.more;return `<button data-nav="${p}" class="${cur?'current':''}" ${cur?'aria-current="page"':''}><span class="tabicon">${icon}${p==='chat'&&chatUnread()?'<i class="dot"></i>':''}</span>${t}</button>`}).join('')}
+function showNav(){tabs.style.display=(!user||!family||editing)?'none':'flex';tabs.innerHTML=[['home','Сегодня'],['calendar','Календарь'],['chat','Чат'],['family','Семья'],['more','Ещё']].map(([p,t])=>{const cur=page===p||(p==='more'&&['more','spaces','notes','moments','room',...cats.map(c=>c[0])].includes(page));const icon=p==='home'?(cur?IC.homeOn:IC.home):p==='calendar'?IC.cal:p==='chat'?IC.chat:p==='family'?IC.fam:IC.more;return `<button data-nav="${p}" class="${cur?'current':''}" ${cur?'aria-current="page"':''}><span class="tabicon">${icon}${p==='chat'&&chatUnread()?'<i class="dot"></i>':''}</span>${t}</button>`}).join('')}
 
 function cal(){let first=new Date(month.getFullYear(),month.getMonth(),1),offset=(first.getDay()+6)%7,days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();return `<h1 class="headline">Календарь</h1><div class="card"><div class="row"><button class="pill" data-month="-1">‹</button><h2>${month.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})}</h2><button class="pill" data-month="1">›</button></div><div class="calendar">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>`<span class="sub">${x}</span>`).join('')}${'<span></span>'.repeat(offset)}${Array.from({length:days},(_,i)=>{let d=`${month.getFullYear()}-${String(month.getMonth()+1).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`;return `<button class="${d===selected?'selected':''} ${(occasionFor(d)||dayEntries(d).length)?'marked':''}" data-date="${d}">${i+1}</button>`}).join('')}</div></div><div class="card"><div class="row"><h2>${date(selected)}</h2><button class="tiny" data-new="calendar">+ Событие</button></div>${occasionAgenda(selected)}</div>`}
 function categoryScreen(){let c=cats.find(x=>x[0]===page);if(!c)return '';return `<button class="pill" data-nav="more">‹ Ещё</button><div class="cat-h"><h1 class="headline">${c[1]}</h1>${CAT_PLUM[c[0]]?plumMini(CAT_PLUM[c[0]],'cat'):''}</div><p class="intro">${c[3]}</p>${page==='health'?'<div class="notice">Медицинская информация чувствительна. На этом этапе не добавляйте анализы и документы: отдельные политики доступа ещё не настроены.</div>':''}<div class="actions"><button class="btn" data-new="${page}">+ Добавить запись</button></div><div class="card">${list(entries.filter(x=>x.category===page).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||'')))}</div>`}
@@ -707,7 +775,7 @@ document.addEventListener('visibilitychange',() => {
   if (!document.hidden && mailbox.isConnected) void refreshMailbox();
 });
 
-function render(){const ci=document.getElementById('chatinput');if(ci){chatDraft=ci.value}const hadFocus=ci&&document.activeElement===ci;syncWalk();setTimeout(kiraGreeting,600);showNav();root.innerHTML= !user?auth():!family?setup():`${header()}${notification()}${editing?editScreen():page==='home'?home():page==='calendar'?cal():page==='spaces'||page==='more'?moreScreen():page==='notes'?notesScreen():page==='moments'?momentsScreen():page==='family'?familyScreen():page==='chat'?chatScreen():categoryScreen()}`;if(page==='chat'&&user&&family){markChatSeen();const inp=document.getElementById('chatinput');if(inp){inp.value=chatDraft;if(hadFocus)inp.focus()}const l=document.getElementById('chatlist');if(l)l.scrollTop=l.scrollHeight};mountMailbox()}
+function render(){const ci=document.getElementById('chatinput');if(ci){chatDraft=ci.value}const hadFocus=ci&&document.activeElement===ci;syncWalk();setTimeout(kiraGreeting,600);showNav();root.innerHTML= !user?auth():!family?setup():`${header()}${notification()}${editing?editScreen():page==='home'?home():page==='calendar'?cal():page==='spaces'||page==='more'?moreScreen():page==='room'?roomScreen():page==='notes'?notesScreen():page==='moments'?momentsScreen():page==='family'?familyScreen():page==='chat'?chatScreen():categoryScreen()}`;if(page==='chat'&&user&&family){markChatSeen();const inp=document.getElementById('chatinput');if(inp){inp.value=chatDraft;if(hadFocus)inp.focus()}const l=document.getElementById('chatlist');if(l)l.scrollTop=l.scrollHeight};mountMailbox()}
 async function load(){if(!user)return;let r=await supabase.from('family_members').select('family_id,display_name,role').eq('user_id',user.id).order('joined_at',{ascending:true}).limit(1);if(r.error)throw r.error;const member=r.data?.[0];if(!member){family=null;entries=[];members=[];people=[];render();return}let [f,m,p,en]=await Promise.all([supabase.from('families').select('*').eq('id',member.family_id).single(),supabase.from('family_members').select('*').eq('family_id',member.family_id),supabase.from('family_people').select('*').eq('family_id',member.family_id),supabase.from('family_entries').select('*').eq('family_id',member.family_id).order('created_at',{ascending:false}).limit(1000)]);for(let z of [f,m,p,en])if(z.error)throw z.error;family=f.data;members=m.data;people=p.data;entries=en.data;await loadMessages();await loadV2();if(channel)await supabase.removeChannel(channel);channel=supabase.channel('ours-'+family.id).on('postgres_changes',{event:'*',schema:'public',table:'family_entries',filter:'family_id=eq.'+family.id},(pl)=>{loadQuiet();if(pl.eventType==='INSERT'&&pl.new&&pl.new.created_by!==user.id&&pl.new.visibility==='shared'&&!(pl.new.details&&pl.new.details.from_plum))setTimeout(()=>plumNews(pl.new),700)}).on('postgres_changes',{event:'INSERT',schema:'public',table:'family_messages',filter:'family_id=eq.'+family.id},(pl)=>{const m=pl.new;if(m&&!messages.some(x=>x.id===m.id)){m.fresh=true;messages.push(m);render()}}).on('postgres_changes',{event:'*',schema:'public',table:'family_evenings',filter:'family_id=eq.'+family.id},()=>{void refreshV2()}).on('postgres_changes',{event:'INSERT',schema:'public',table:'plum_notes',filter:'recipient_id=eq.'+user.id},()=>{void refreshV2()}).subscribe();render();setTimeout(()=>{try{const seen=localStorage.getItem('ours.seen.'+user.id)||'';const fresh=entries.filter(e=>e.created_by!==user.id&&e.visibility==='shared'&&!(e.details&&e.details.from_plum)&&e.created_at>seen).sort((a,b)=>b.created_at.localeCompare(a.created_at))[0];if(seen&&fresh)plumNews(fresh);localStorage.setItem('ours.seen.'+user.id,new Date().toISOString())}catch{}},1600)}
 let refreshing=false;async function loadQuiet(){if(refreshing)return;refreshing=true;try{const {data,error:err}=await supabase.from('family_entries').select('*').eq('family_id',family.id).order('created_at',{ascending:false}).limit(1000);if(!err){entries=data;render()}}finally{refreshing=false}}
 async function run(action){if(busy)return;busy=true;message='';try{await action()}catch(ex){message=ex.message||'Ошибка. Попробуйте ещё раз.';error=true}finally{busy=false;render()}}
@@ -721,6 +789,7 @@ if(d.take){setAssignee(d.take,user.id);void playPlum('found');plumToast('008','�
 if(d.pollvote){b.disabled=true;await supabase.rpc('entry_poll_vote',{p_entry:d.pollvote,p_slot:d.slot,p_on:b.getAttribute('aria-pressed')!=='true'});await afterPoll(d.pollvote);return}
 if(d.pollchoose){b.disabled=true;const {error:er}=await supabase.rpc('entry_poll_choose',{p_entry:d.pollchoose,p_slot:d.slot});if(er){msg('Не получилось выбрать',true);return}void playPlum('found');await afterPoll(d.pollchoose);plumToast('056','Время выбрано. Уже в календаре');return}
 if(d.polladd){b.disabled=true;await pollAdd(d.polladd);return}
+if(d.wx){if(wxEnabled())wxDisable();else wxEnable();return}
 if(d.plumsound){plumSound=!plumSound;try{localStorage.setItem('ours.plum.sound',plumSound?'on':'off')}catch{};if(plumSound)void playPlum('purr');render();return}
 if(d.plum){handlePlum(d.plum);return}if(d.note){noteAction(d.note);return}if(d.nav){if(d.nav==='new'){editing={category:'tasks',status:'idea',visibility:'shared',title:'',description:''}}else{page=d.nav;editing=null}message='';render()}else if('authmode' in d){authMode=authMode==='login'?'signup':'login';message='';render()}else if('signout' in d){await supabase.auth.signOut();user=null;family=null;entries=[];editing=null;render()}else if(d.new){editing={category:d.new,status:'idea',visibility:'shared',title:'',description:'',due_date:d.new==='calendar'?selected:''};render()}else if(d.edit){editing={...entries.find(x=>x.id===d.edit)};render()}else if('cancel' in d){editing=null;message='';render()}else if(d.delete){if(!confirm('Удалить запись?'))return;await run(async()=>{let {error:err}=await supabase.from('family_entries').delete().eq('id',editing.id);if(err)throw err;editing=null;await load()})}else if(d.date){selected=d.date;render()}else if(d.month){month=new Date(month.getFullYear(),month.getMonth()+Number(d.month),1);render()}else if(d.copy){try{await navigator.clipboard.writeText(d.copy);msg('Код скопирован')}catch{msg('Скопируйте код вручную',true)}}});
 tabs.addEventListener('click',ev=>{let b=ev.target.closest('button[data-nav]');if(!b)return;if(b.dataset.nav==='new'){editing={category:'tasks',status:'idea',visibility:'shared',title:'',description:''}}else{page=b.dataset.nav;editing=null}message='';render()});
