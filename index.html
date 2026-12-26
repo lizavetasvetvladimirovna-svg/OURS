@@ -30,7 +30,7 @@ html{scroll-padding-top:163px}
 .plum-form label{display:block;margin:10px 0}
 .plum-form select,.plum-form textarea{display:block;width:100%;margin-top:5px;font:inherit}
 .plum-mail-status:empty{display:none}
-</style><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="today.css?v=41" id="today-late"></head><body><script src="splash.js"></script><main id="root" class="app"></main><nav id="tabs" class="tabs"></nav><script type="module">
+</style><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="today.css?v=42" id="today-late"></head><body><script src="splash.js"></script><main id="root" class="app"></main><nav id="tabs" class="tabs"></nav><script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 const supabase=createClient('https://iuagoumuryvuixskuhbd.supabase.co','sb_publishable_ZMo7h_gZ7iBF6hOudkErMg_c3uxJeii');
 const cats=[['together','Время вместе','♡','Свидания и семейный досуг'],['health','Здоровье','✳','Записи к врачам и забота'],['travel','Путешествия','✈','Новые места и маршруты'],['shopping','Покупки','▣','Необходимое и желанное'],['memories','Наша история','▧','Важные моменты'],['luka','Мир Луки','☀','Детство и открытия'],['future','Наше будущее','✧','Цели и мечты'],['discuss','Обсудить','☏','Совместные решения'],['tasks','Семейные дела','✓','Важные задачи'],['traditions','Традиции','◷','Наши ритуалы'],['finance','Финансы','₽','Совместные планы']];
@@ -330,12 +330,23 @@ ${cake}
 
 let stageEl=null,stageTimer=null;
 const DELIVERY_MS=17000;
+function deliveryKind(key){
+  if(key==='kira')return 'house';
+  let n=0;try{n=Number(localStorage.getItem('ours.deliv')||0);localStorage.setItem('ours.deliv',String(n+1))}catch{}
+  return n%2===0?'house':'video';
+}
 function startDelivery(key){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){setTimeout(()=>finishDelivery(key),1200);return}
-  win.prelude=true;
-  stageEl=document.createElement('div');stageEl.className='stage-in';
+  const kind=deliveryKind(key);win.prelude=true;win.stageKind=kind;
+  stageEl=document.createElement('div');stageEl.className='stage-in';clearTimeout(stageTimer);
+  if(kind==='house'){
+    // прежняя сцена: домик у моря, затем Плюм входит в окно и кладёт конверт
+    stageEl.innerHTML=`<img class="href" src="house-ref.webp" alt="Домик Плюма у моря">`;
+    stageTimer=setTimeout(()=>{win.prelude=false;stageEl=null;win.arrive=true;win.fromHouse=true;updateWin();
+      stageTimer=setTimeout(()=>{if(win.hold===key){win.hold=null;win.dropEnv=true;updateWin()}},2600)},2600);
+    return}
   stageEl.innerHTML=`<img class="stage-bg" src="room/room.webp" alt=""><img class="stage-plum" src="plum-delivery.webp?${Date.now()}" alt="Плюм несёт записку"><button class="stage-skip" data-win="skip">Пропустить</button>`;
-  clearTimeout(stageTimer);stageTimer=setTimeout(()=>finishDelivery(key),DELIVERY_MS);
+  stageTimer=setTimeout(()=>finishDelivery(key),DELIVERY_MS);
 }
 function finishDelivery(key){clearTimeout(stageTimer);win.prelude=false;stageEl=null;if(win.hold===key||key===undefined){win.hold=null;win.dropEnv=true}win.fromHouse=true;updateWin()}
 function mountStage(){const ph=document.querySelector('#win[data-stage]');if(ph&&stageEl&&!ph.contains(stageEl))ph.appendChild(stageEl)}
@@ -356,7 +367,7 @@ function winFx(s){
 }
 function windowScene(){
   const s=winState();
-  if(win.prelude)return `<div class="win stage" id="win" data-stage></div>`+(s.q.length?`<button class="sill-open" data-sill="open">${IC.env}<b>${e(s.q[0].label)}</b><span>Открыть</span></button>`:'');
+  if(win.prelude)return `<div class="win stage ${win.stageKind||''}" id="win" data-stage></div>`+(s.q.length?`<button class="sill-open" data-sill="open">${IC.env}<b>${e(s.q[0].label)}</b><span>Открыть</span></button>`:'');
   const box=s.pose?POSE_BOX[s.pose]||POSE_BOX.proud:null;
   const left=box?(s.place==='curtain'?box[0]+28:box[0]):0;
   const label=s.pose==='sleep'?'Плюм спит. Коснись, чтобы разбудить':s.pose?'Погладить Плюма':'Позвать Плюма';
