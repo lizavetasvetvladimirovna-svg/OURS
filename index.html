@@ -30,7 +30,7 @@ html{scroll-padding-top:163px}
 .plum-form label{display:block;margin:10px 0}
 .plum-form select,.plum-form textarea{display:block;width:100%;margin-top:5px;font:inherit}
 .plum-mail-status:empty{display:none}
-</style><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="today.css?v=40" id="today-late"></head><body><script src="splash.js"></script><main id="root" class="app"></main><nav id="tabs" class="tabs"></nav><script type="module">
+</style><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="today.css?v=41" id="today-late"></head><body><script src="splash.js"></script><main id="root" class="app"></main><nav id="tabs" class="tabs"></nav><script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 const supabase=createClient('https://iuagoumuryvuixskuhbd.supabase.co','sb_publishable_ZMo7h_gZ7iBF6hOudkErMg_c3uxJeii');
 const cats=[['together','Время вместе','♡','Свидания и семейный досуг'],['health','Здоровье','✳','Записи к врачам и забота'],['travel','Путешествия','✈','Новые места и маршруты'],['shopping','Покупки','▣','Необходимое и желанное'],['memories','Наша история','▧','Важные моменты'],['luka','Мир Луки','☀','Детство и открытия'],['future','Наше будущее','✧','Цели и мечты'],['discuss','Обсудить','☏','Совместные решения'],['tasks','Семейные дела','✓','Важные задачи'],['traditions','Традиции','◷','Наши ритуалы'],['finance','Финансы','₽','Совместные планы']];
@@ -267,7 +267,7 @@ function winState(){
   const fresh=q.find(x=>!win.delivered.has(x.key));
   if(reading){pose='search';place='curtain'}
   else if(win.pose)pose=win.pose;
-  else if(fresh){pose='hold';win.delivered.add(fresh.key);win.hold=fresh.key;win.prelude=true;setTimeout(()=>{win.prelude=false;win.arrive=true;win.fromHouse=true;updateWin()},2600);setTimeout(()=>{if(win.hold===fresh.key){win.hold=null;win.dropEnv=true;updateWin()}},5200)}
+  else if(fresh){pose='hold';win.delivered.add(fresh.key);win.hold=fresh.key;startDelivery(fresh.key)}
   else if(win.hold)pose='hold';
   else if(occ)pose='joy';
   else if(q.length)pose='proud';
@@ -328,6 +328,17 @@ ${hearts}
 ${cake}
 </svg>`}
 
+let stageEl=null,stageTimer=null;
+const DELIVERY_MS=17000;
+function startDelivery(key){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){setTimeout(()=>finishDelivery(key),1200);return}
+  win.prelude=true;
+  stageEl=document.createElement('div');stageEl.className='stage-in';
+  stageEl.innerHTML=`<img class="stage-bg" src="room/room.webp" alt=""><img class="stage-plum" src="plum-delivery.webp?${Date.now()}" alt="Плюм несёт записку"><button class="stage-skip" data-win="skip">Пропустить</button>`;
+  clearTimeout(stageTimer);stageTimer=setTimeout(()=>finishDelivery(key),DELIVERY_MS);
+}
+function finishDelivery(key){clearTimeout(stageTimer);win.prelude=false;stageEl=null;if(win.hold===key||key===undefined){win.hold=null;win.dropEnv=true}win.fromHouse=true;updateWin()}
+function mountStage(){const ph=document.querySelector('#win[data-stage]');if(ph&&stageEl&&!ph.contains(stageEl))ph.appendChild(stageEl)}
 function houseScene2(part,cls){return `<div class="win house2 ${cls||''}" ${cls==='prelude'?'id="win"':''}><img class="href" src="house-ref.webp" alt="Домик Плюма у моря"></div>`}
 function winFx(s){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return '';
@@ -345,7 +356,7 @@ function winFx(s){
 }
 function windowScene(){
   const s=winState();
-  if(win.prelude&&!matchMedia('(prefers-reduced-motion: reduce)').matches)return houseScene2(s.part,'prelude')+(s.q.length?`<button class="sill-open" data-sill="open">${IC.env}<b>${e(s.q[0].label)}</b><span>Открыть</span></button>`:'');
+  if(win.prelude)return `<div class="win stage" id="win" data-stage></div>`+(s.q.length?`<button class="sill-open" data-sill="open">${IC.env}<b>${e(s.q[0].label)}</b><span>Открыть</span></button>`:'');
   const box=s.pose?POSE_BOX[s.pose]||POSE_BOX.proud:null;
   const left=box?(s.place==='curtain'?box[0]+28:box[0]):0;
   const label=s.pose==='sleep'?'Плюм спит. Коснись, чтобы разбудить':s.pose?'Погладить Плюма':'Позвать Плюма';
@@ -354,7 +365,7 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__oursWin={win,up
 const calmMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let winBusy=false;
 function swapWin(){const w=document.getElementById('win');if(!w)return;const holder=document.createElement('div');holder.innerHTML=windowScene();const old=w.nextElementSibling&&w.nextElementSibling.classList.contains('sill-open')?w.nextElementSibling:null;if(old)old.remove();w.replaceWith(...holder.childNodes)}
-function updateWin(){const w=document.getElementById('win');if(!w||page!=='home'||editing||winBusy)return;setTimeout(()=>{win.arrive=false;win.dropEnv=false},50);
+function updateWin(){const w=document.getElementById('win');if(!w||page!=='home'||editing||winBusy)return;if(win.prelude&&w.hasAttribute('data-stage')){mountStage();return}setTimeout(()=>{win.arrive=false;win.dropEnv=false},50);
   const oldB=w.querySelector('.win-plum');const oldK=oldB?oldB.dataset.k:'';const oldRect=oldB?oldB.getBoundingClientRect():null;
   const next=winState();const nextK=next.pose?next.pose+'-'+next.place:'';
   if(oldK===nextK){swapWin();const i=document.querySelector('#win .win-plum img');if(i)i.style.animation='none';return}
@@ -368,6 +379,7 @@ function updateWin(){const w=document.getElementById('win');if(!w||page!=='home'
 setInterval(()=>{if(document.hidden||page!=='home'||sheet||win.pose)return;const s=winState();if(s.q.length||s.occ||s.night)return;const r=Math.random();win.idle=win.idle!=='lean'?'lean':r<.3?'peek':r<.55?'read':r<.78?'hidden':'sleep';win.sleepTaps=0;updateWin()},48000);
 function onWin(kind){
   const s=winState();
+  if(kind==='skip'){finishDelivery(win.hold);return}
   if(kind==='env'){openSill();return}
   if(kind==='call'){if(!s.pose){win.idle='peek';updateWin()}return}
   if(s.pose==='sleep'){
@@ -547,13 +559,14 @@ const ROOM_ITEMS=[
  ['cone','Шишка','за прогулку в лесу',36],['candle','Свеча','за ужин вдвоём',42],['star','Звезда','за целый год вместе',50]];
 function roomPoints(){return entries.filter(x=>x.visibility==='shared'&&(x.status==='done'||(x.details&&x.details.evening_id)||(x.details&&x.details.moment))).length}
 const roomArt=id=>'room/'+id+'.webp';
+const ROOM_POS={"shell":[52.53,71.89,9.37],"frame":[64.84,71.89,7.44],"drawing":[77.16,71.89,7.42],"book":[89.47,71.89,8.76],"plant":[52.53,56.56,7.28],"garland":[64.84,56.56,9.38],"blanket":[77.16,56.56,9.38],"cocoa":[89.47,56.56,9.38],"boat":[52.53,40.89,9.38],"cone":[64.84,40.89,8.51],"candle":[77.16,40.89,8.63],"star":[89.47,40.89,9.38]};
 let roomHave={};
 function roomScreen(){
-  const pts=roomPoints();const got=ROOM_ITEMS.filter(i=>pts>=i[3]);const next=ROOM_ITEMS.find(i=>pts<i[3]);
-  const slot=(i,k)=>{const has=pts>=i[3];return `<div class="r-slot${has?' has':''}" title="${e(i[1])}">${has?(roomHave[i[0]]===false?`<span class="r-ph">${e(i[1])}</span>`:`<img src="${roomArt(i[0])}" alt="${e(i[1])}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'r-ph',textContent:'${e(i[1])}'}))">`):'<span class="r-q">?</span>'}<small>${has?e(i[1]):''}</small></div>`};
+  const pts=roomPoints();const got=ROOM_ITEMS.filter(i=>pts>=i[3]);const next=ROOM_ITEMS.find(i=>pts<i[3]);const sad=plumMisses();
+  const item=i=>{const [l,b,w]=ROOM_POS[i[0]];const has=pts>=i[3];return `<img class="r-item${has?'':' locked'}" src="${roomArt(i[0])}" alt="${has?e(i[1]):''}" title="${has?e(i[1]+', '+i[2]):'Пока закрыто'}" style="left:${l}%;bottom:${b}%;width:${w}%">`};
   return `<h1 class="headline">Комната Плюма</h1><p class="intro">Каждое ваше общее дело приносит сюда что-то новое</p>
-<div class="room"><img class="room-bg" src="room/room.webp" alt="" onerror="this.remove()"><img class="room-plum" src="${plumPoses.proud}" alt="Плюм дома"><div class="r-shelves">${ROOM_ITEMS.map(slot).join('')}</div></div>
-<p class="muted" style="margin:12px 0 0">${got.length} ${got.length===1?'вещь':got.length>=2&&got.length<=4?'вещи':'вещей'} в комнате.${next?` Следующая: ${e(next[1].toLowerCase())}, ${e(next[2])}. Ещё ${next[3]-pts} ${next[3]-pts===1?'общее дело':'общих дела'}`:' Комната собрана!'}</p>`}
+<div class="room2"><img class="room-bg" src="room/room.webp" alt="">${ROOM_ITEMS.map(item).join('')}<img class="room-plum2${sad?' sad':''}" src="${sad?plumPoses.sad:plumPoses.proud}" alt="${sad?'Плюм скучает':'Плюм дома'}"></div>
+<p class="muted" style="margin:12px 0 0">${got.length} ${got.length===1?'вещь':got.length>=2&&got.length<=4?'вещи':'вещей'} из ${ROOM_ITEMS.length}.${next?` Следующая: ${e(next[1].toLowerCase())}, ${e(next[2])}. Ещё ${next[3]-pts} ${next[3]-pts===1?'общее дело':next[3]-pts<5?'общих дела':'общих дел'}`:' Комната собрана!'}</p>${got.length?`<div class="r-list">${got.map(i=>`<span>${e(i[1])} <small>${e(i[2])}</small></span>`).join('')}</div>`:''}`}
 
 /* ---------- экраны ---------- */
 function todoRow(x){return `<div class="todo"><input type="checkbox" aria-label="Готово: ${e(x.title)}" data-done="${x.id}" ${x.status==='done'?'checked':''}><span class="t">${e(x.title)}${x.due_date&&x.due_date<today()?'<small>с '+e(date(x.due_date))+'</small>':''}</span>${takeCtl(x)}</div>`}
@@ -775,7 +788,7 @@ document.addEventListener('visibilitychange',() => {
   if (!document.hidden && mailbox.isConnected) void refreshMailbox();
 });
 
-function render(){const ci=document.getElementById('chatinput');if(ci){chatDraft=ci.value}const hadFocus=ci&&document.activeElement===ci;syncWalk();setTimeout(kiraGreeting,600);showNav();root.innerHTML= !user?auth():!family?setup():`${header()}${notification()}${editing?editScreen():page==='home'?home():page==='calendar'?cal():page==='spaces'||page==='more'?moreScreen():page==='room'?roomScreen():page==='notes'?notesScreen():page==='moments'?momentsScreen():page==='family'?familyScreen():page==='chat'?chatScreen():categoryScreen()}`;if(page==='chat'&&user&&family){markChatSeen();const inp=document.getElementById('chatinput');if(inp){inp.value=chatDraft;if(hadFocus)inp.focus()}const l=document.getElementById('chatlist');if(l)l.scrollTop=l.scrollHeight};mountMailbox()}
+function render(){const ci=document.getElementById('chatinput');if(ci){chatDraft=ci.value}const hadFocus=ci&&document.activeElement===ci;syncWalk();setTimeout(kiraGreeting,600);showNav();root.innerHTML= !user?auth():!family?setup():`${header()}${notification()}${editing?editScreen():page==='home'?home():page==='calendar'?cal():page==='spaces'||page==='more'?moreScreen():page==='room'?roomScreen():page==='notes'?notesScreen():page==='moments'?momentsScreen():page==='family'?familyScreen():page==='chat'?chatScreen():categoryScreen()}`;if(page==='chat'&&user&&family){markChatSeen();const inp=document.getElementById('chatinput');if(inp){inp.value=chatDraft;if(hadFocus)inp.focus()}const l=document.getElementById('chatlist');if(l)l.scrollTop=l.scrollHeight};mountMailbox();mountStage()}
 async function load(){if(!user)return;let r=await supabase.from('family_members').select('family_id,display_name,role').eq('user_id',user.id).order('joined_at',{ascending:true}).limit(1);if(r.error)throw r.error;const member=r.data?.[0];if(!member){family=null;entries=[];members=[];people=[];render();return}let [f,m,p,en]=await Promise.all([supabase.from('families').select('*').eq('id',member.family_id).single(),supabase.from('family_members').select('*').eq('family_id',member.family_id),supabase.from('family_people').select('*').eq('family_id',member.family_id),supabase.from('family_entries').select('*').eq('family_id',member.family_id).order('created_at',{ascending:false}).limit(1000)]);for(let z of [f,m,p,en])if(z.error)throw z.error;family=f.data;members=m.data;people=p.data;entries=en.data;await loadMessages();await loadV2();if(channel)await supabase.removeChannel(channel);channel=supabase.channel('ours-'+family.id).on('postgres_changes',{event:'*',schema:'public',table:'family_entries',filter:'family_id=eq.'+family.id},(pl)=>{loadQuiet();if(pl.eventType==='INSERT'&&pl.new&&pl.new.created_by!==user.id&&pl.new.visibility==='shared'&&!(pl.new.details&&pl.new.details.from_plum))setTimeout(()=>plumNews(pl.new),700)}).on('postgres_changes',{event:'INSERT',schema:'public',table:'family_messages',filter:'family_id=eq.'+family.id},(pl)=>{const m=pl.new;if(m&&!messages.some(x=>x.id===m.id)){m.fresh=true;messages.push(m);render()}}).on('postgres_changes',{event:'*',schema:'public',table:'family_evenings',filter:'family_id=eq.'+family.id},()=>{void refreshV2()}).on('postgres_changes',{event:'INSERT',schema:'public',table:'plum_notes',filter:'recipient_id=eq.'+user.id},()=>{void refreshV2()}).subscribe();render();setTimeout(()=>{try{const seen=localStorage.getItem('ours.seen.'+user.id)||'';const fresh=entries.filter(e=>e.created_by!==user.id&&e.visibility==='shared'&&!(e.details&&e.details.from_plum)&&e.created_at>seen).sort((a,b)=>b.created_at.localeCompare(a.created_at))[0];if(seen&&fresh)plumNews(fresh);localStorage.setItem('ours.seen.'+user.id,new Date().toISOString())}catch{}},1600)}
 let refreshing=false;async function loadQuiet(){if(refreshing)return;refreshing=true;try{const {data,error:err}=await supabase.from('family_entries').select('*').eq('family_id',family.id).order('created_at',{ascending:false}).limit(1000);if(!err){entries=data;render()}}finally{refreshing=false}}
 async function run(action){if(busy)return;busy=true;message='';try{await action()}catch(ex){message=ex.message||'Ошибка. Попробуйте ещё раз.';error=true}finally{busy=false;render()}}
